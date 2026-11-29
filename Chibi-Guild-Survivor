@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chibi Guild Survivors — Mobile Visual Build</title>
+<style>
+  :root {
+    --bg: #121524;
+    --phone-bg: #1b2038;
+    --panel: #242b4a;
+    --panel-2: #2e3760;
+    --border: #4d5b96;
+    --accent: #ff85b3;
+    --accent-2: #7dd3fc;
+    --gold: #ffe66d;
+    --green: #4ade80;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* 9:16 Phone Shell */
+  #phone-frame {
+    width: 100%;
+    max-width: 450px;
+    height: 100%;
+    max-height: 920px;
+    background: var(--phone-bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+  }
+  @media (min-width: 451px) {
+    #phone-frame {
+      height: 96vh;
+      border-radius: 28px;
+      border: 3px solid var(--border);
+    }
+  }
+  /* ================= GUILD HUB ================= */
+  #guild-screen {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: radial-gradient(circle at top, #2c3561 0%, #161a2e 100%);
+  }
+  .top-hud {
+    padding: 10px 14px;
+    background: rgba(15, 18, 34, 0.92);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .app-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .res-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .res-chip {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    padding: 4px 9px;
+    border-radius: 999px;
+  }
+  .scroll-view {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  /* Archero-style Bottom Navigation */
+  .nav-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 5px;
+    padding: 8px 8px 10px;
+    background: rgba(13, 16, 31, 0.98);
+    border-top: 1px solid var(--border);
+  }
+  .nav-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 6px 2px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+  }
+  .nav-btn .nav-icon {
+    font-size: 15px;
+    line-height: 1.1;
+  }
+  .nav-btn.center-cta {
+    background: linear-gradient(180deg, #323f73 0%, #232c52 100%);
+    border-color: rgba(74, 222, 128, 0.45);
+    color: #e2e8f0;
+  }
+  .nav-btn.active {
+    background: var(--panel-2);
+    color: var(--text);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .nav-btn.center-cta.active {
+    background: linear-gradient(180deg, rgba(74, 222, 128, 0.28) 0%, #243654 100%);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+  .card-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .card-box h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .stat-tile {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .stat-val {
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  button {
+    background: var(--accent);
+    color: #151828;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  button.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  button.green { background: var(--green); color: #0f172a; }
+  button.blue { background: var(--accent-2); color: #0f172a; }
+  button.danger { background: #fb7185; color: #151828; }
+  .r-Common { color: #e2e8f0; border-color: #64748b; }
+  .r-Rare { color: #38bdf8; border-color: #0284c7; }
+  .r-Epic { color: #c084fc; border-color: #9333ea; }
+  .r-Legendary { color: #facc15; border-color: #ca8a04; }
+  .r-Mythic { color: #fb7185; border-color: #e11d48; }
+  .portrait-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: #14182b;
+    border: 2px solid currentColor;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+  .portrait-badge img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .list-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .stage-item {
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+  }
+  .stage-item.selected {
+    border-color: var(--green);
+    background: #27375c;
+  }
+  .synergy-tag {
+    background: rgba(74, 222, 128, 0.14);
+    border: 1px solid var(--green);
+    color: #86efac;
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 12px;
+    margin-bottom: 6px;
+  }
+  .bond-meter {
+    height: 7px;
+    width: 100%;
+    background: #15192e;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .bond-meter-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f472b6, #ff85b3);
+    transition: width 0.2s ease;
+  }
+  /* ================= CANVAS BATTLE VIEW ================= */
+  #battle-screen {
+    display: none;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    touch-action: none;
+  }
+  #game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  #battle-top {
+    position: absolute;
+    top: 14px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    z-index: 20;
+    pointer-events: none;
+  }
+  #pause-btn {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: rgba(15, 20, 38, 0.72);
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    pointer-events: auto;
+  }
+  #gold-hud {
+    min-width: 68px;
+    height: 34px;
+    flex-shrink: 0;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border-radius: 999px;
+    background: rgba(15, 20, 38, 0.72);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    color: #ffe66d;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .gold-coin-icon {
+    width: 16px;
+    height: 16px;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  #exp-hud {
+    position: relative;
+    flex: 1;
+    max-width: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #lv-label {
+    position: relative;
+    margin-bottom: -8px;
+    background: #21284a;
+    border: 2px solid #7dd3fc;
+    padding: 1px 11px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 11px;
+    line-height: 1.2;
+    white-space: nowrap;
+    z-index: 5;
+  }
+  #exp-bar-shell {
+    width: 100%;
+    height: 22px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: #24314d;
+    border: 2px solid #5d6d92;
+  }
+  #b-exp {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #5fd2ff, #7dd3fc);
+  }
+  #stage-info {
+    margin-top: 3px;
+    text-align: center;
+    font-size: 10.5px;
+    color: white;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+  /* Virtual Joystick */
+  #joystick-zone {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+  }
+  #joy-base {
+    position: fixed;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    transform: translate(-50%, -50%);
+    display: none;
+    pointer-events: none;
+    z-index: 25;
+  }
+  #joy-knob {
+    position: fixed;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 133, 179, 0.85);
+    border: 2px solid #fff;
+    transform: translate(-50%, -50%);
+    display: none;
+    pointer-events: none;
+    z-index: 26;
+  }
+  /* ================= MODALS ================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 20, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 100;
+  }
+  #pause-modal {
+    background: rgba(12, 16, 32, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .pause-box {
+    background: rgba(36, 43, 74, 0.96);
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 18px 16px;
+    width: 78%;
+    max-width: 280px;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+    text-align: center;
+  }
+  .pause-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .modal-card {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    width: 100%;
+    max-width: 410px;
+    max-height: 84vh;
+    overflow-y: auto;
+    text-align: center;
+  }
+  .upg-choice {
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .upg-choice:hover { border-color: var(--gold); }
+</style>
+</head>
+<body>
+<div id="phone-frame">
+  <!-- ==================== GUILD HUB ==================== -->
+  <div id="guild-screen">
+    <div class="top-hud">
+      <div class="title-row">
+        <span class="app-title">⚔️ Chibi Guild Survivors</span>
+        <span style="font-size:11px; color:var(--muted);">Knight Girl Build • 9:16</span>
+      </div>
+      <div class="res-strip">
+        <div class="res-chip" style="color:var(--gold);">💰 <span id="ui-gold">0</span></div>
+        <div class="res-chip" style="color:var(--accent-2);">🎟️ <span id="ui-tickets">0</span></div>
+        <div class="res-chip" style="color:#f472b6;">🎁 <span id="ui-gifts">0</span></div>
+        <div class="res-chip" style="color:#86efac;">📖 <span id="ui-codex">0/0</span></div>
+      </div>
+    </div>
+    <!-- Tab 1: Tavern & Summon -->
+    <div class="scroll-view" id="tab-tavern" style="display:none;">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">🍺 Tavern Recruitment</h3>
+          <button class="secondary" onclick="rollTavern(true)">🔄 Refresh (20G)</button>
+        </div>
+        <div id="tavern-pool" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="card-box">
+        <h3>🌟 Ticket Summon (Pity: <span id="ui-pity" style="color:var(--gold);">0</span>/20)</h3>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <button class="blue" style="flex:1; padding:10px;" onclick="doGacha(1)">🎟️ 1x Pull</button>
+          <button style="flex:1; padding:10px;" onclick="doGacha(10)">✨ 10x Pull</button>
+        </div>
+        <div id="gacha-log" style="font-size:12px;"></div>
+      </div>
+    </div>
+    <!-- Tab 2: Squad -->
+    <div class="scroll-view" id="tab-squad" style="display:none;">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <h3 style="margin:0;">📊 Squad Stats</h3>
+          <button class="danger" onclick="resetProgress()">↺ Reset Stats</button>
+        </div>
+        <div id="squad-stats" class="stats-grid"></div>
+      </div>
+      <div class="card-box">
+        <h3>⚔️ Active Formation (1 Leader + 3 Followers)</h3>
+        <div id="squad-formation" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+      <div class="card-box">
+        <h3>💖 Hero Roster & Upgrades</h3>
+        <div id="roster-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <div class="card-box">
+        <h3>🛡️ Equipped Slots</h3>
+        <div id="equipped-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+      <div class="card-box">
+        <h3>🎒 Gear Inventory</h3>
+        <div id="gear-inventory" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </div>
+    <!-- Tab 3: Expedition -->
+    <div class="scroll-view" id="tab-expedition">
+      <div class="card-box">
+        <h3>👑 Active Formation Preview</h3>
+        <div id="expedition-formation" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
+        <div id="synergy-list"></div>
+      </div>
+      <div class="card-box">
+        <h3>🌍 Choose Stage (50 Rooms per Floor)</h3>
+        <div id="stage-picker" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+      <button class="green" style="width:100%; padding:13px; font-size:15px;" onclick="startBattle()">
+        ▶ Start Expedition
+      </button>
+    </div>
+    <!-- Tab 4: Bonds -->
+    <div class="scroll-view" id="tab-bonds" style="display:none;">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h3 style="margin:0;">💖 Hero Bonds & Outfits</h3>
+          <span style="font-size:12px; font-weight:700; color:#f472b6;">🎁 Gifts: <span id="bonds-gifts">0</span></span>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:4px;">
+          Give gifts to raise affinity: 10+ Quote • 25+ Story • 50+ Alt Outfit
+        </div>
+      </div>
+      <div id="bonds-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+    <!-- Tab 5: Codex -->
+    <div class="scroll-view" id="tab-codex" style="display:none;">
+      <div id="codex-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+    <!-- Bottom Navigation -->
+    <nav class="nav-bar" aria-label="Primary Guild Navigation">
+      <button class="nav-btn" data-tab="tavern" onclick="openTab('tavern', this)">
+        <span class="nav-icon">🍺</span><span>Tavern</span>
+      </button>
+      <button class="nav-btn" data-tab="squad" onclick="openTab('squad', this)">
+        <span class="nav-icon">🛡️</span><span>Squad</span>
+      </button>
+      <button class="nav-btn center-cta active" data-tab="expedition" onclick="openTab('expedition', this)">
+        <span class="nav-icon">⚔️</span><span>Expedition</span>
+      </button>
+      <button class="nav-btn" data-tab="bonds" onclick="openTab('bonds', this)">
+        <span class="nav-icon">💖</span><span>Bonds</span>
+      </button>
+      <button class="nav-btn" data-tab="codex" onclick="openTab('codex', this)">
+        <span class="nav-icon">📚</span><span>Codex</span>
+      </button>
+    </nav>
+  </div>
+  <!-- ==================== BATTLE SCREEN ==================== -->
+  <div id="battle-screen">
+    <div id="battle-top">
+      <button id="pause-btn" aria-label="Pause Game">❚❚</button>
+      <div id="exp-hud">
+        <div id="lv-label">LV.<span id="b-lv">1</span></div>
+        <div id="exp-bar-shell">
+          <div id="b-exp"></div>
+        </div>
+        <div id="stage-info">
+          <span id="b-stage">Green Plains</span>
+          •
+          <span id="b-room">Room 1/50</span>
+        </div>
+      </div>
+      <div id="gold-hud">
+        <svg class="gold-coin-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
+          <circle cx="12" cy="12" r="6.5" fill="none" stroke="#fef08a" stroke-width="1.5"/>
+          <rect x="10.6" y="7.5" width="2.8" height="9" rx="1" fill="#ca8a04"/>
+        </svg>
+        <span id="b-gold">0</span>
+      </div>
+    </div>
+    <div id="joystick-zone"></div>
+    <div id="joy-base"></div>
+    <div id="joy-knob"></div>
+    <canvas id="game-canvas"></canvas>
+  </div>
+</div>
+<!-- ==================== MODALS ==================== -->
+<div class="modal-backdrop" id="pause-modal">
+  <div class="pause-box">
+    <h3 style="margin:0; color:var(--gold); font-size:16px;">⏸ Game Paused</h3>
+    <p style="margin:6px 0 0; font-size:12px; color:var(--muted);">Take a breather or head back.</p>
+    <div class="pause-actions">
+      <button class="green" style="padding:10px; font-size:13px;" onclick="resumeBattle()">▶ Continue</button>
+      <button class="secondary" style="padding:10px; font-size:13px;" onclick="returnToHomeScreen()">🏠 Home Screen</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="level-modal">
+  <div class="modal-card">
+    <h3 style="margin-top:0; color:var(--gold);">✨ LEVEL UP! Pick 1 Card</h3>
+    <div id="level-cards"></div>
+  </div>
+</div>
+<div class="modal-backdrop" id="affinity-modal">
+  <div class="modal-card" style="text-align:left;">
+    <div id="affinity-content"></div>
+    <div style="text-align:right; margin-top:12px;">
+      <button onclick="document.getElementById('affinity-modal').style.display='none'">Done</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="result-modal">
+  <div class="modal-card">
+    <h2 id="res-title" style="margin-top:0;">Stage Clear!</h2>
+    <p id="res-sub" style="font-size:13px; color:var(--muted);"></p>
+    <div id="res-loot" style="background:var(--panel-2); padding:10px; border-radius:10px; font-size:13px; margin:10px 0;"></div>
+    <button class="green" style="width:100%; padding:11px;" onclick="backToGuild()">Return to Guild</button>
+  </div>
+</div>
+<script>
+/* ============================================================================
+1. CHIBI ART HOOK
+   ============================================================================ */
+const SPRITE_CONFIG = {
+  knight_girl: {
+    idle: "./Sprites/Heroes/Knight Girl/idle.png",
+    front: "./Sprites/Heroes/Knight Girl/front.png",
+    frontRun1: "./Sprites/Heroes/Knight Girl/front run 1.png",
+    frontRun2: "./Sprites/Heroes/Knight Girl/front run 2.png",
+    frontAttack1: "./Sprites/Heroes/Knight Girl/front attack 1.png",
+    frontAttack2: "./Sprites/Heroes/Knight Girl/front attack 2.png",
+    back: "./Sprites/Heroes/Knight Girl/back.png",
+    backRun1: "./Sprites/Heroes/Knight Girl/back run 1.png",
+    backRun2: "./Sprites/Heroes/Knight Girl/back run 2.png",
+    backAttack1: "./Sprites/Heroes/Knight Girl/back attack 1.png",
+    backAttack2: "./Sprites/Heroes/Knight Girl/back attack 2.png",
+    left: "./Sprites/Heroes/Knight Girl/left.png",
+    leftRun1: "./Sprites/Heroes/Knight Girl/left run 1.png",
+    leftRun2: "./Sprites/Heroes/Knight Girl/left run 2.png",
+    leftAttack1: "./Sprites/Heroes/Knight Girl/left attack 1.png",
+    leftAttack2: "./Sprites/Heroes/Knight Girl/left attack 2.png",
+    right: "./Sprites/Heroes/Knight Girl/right.png",
+    rightRun1: "./Sprites/Heroes/Knight Girl/right run 1.png",
+    rightRun2: "./Sprites/Heroes/Knight Girl/right run 2.png",
+    rightAttack1: "./Sprites/Heroes/Knight Girl/right attack 1.png",
+    rightAttack2: "./Sprites/Heroes/Knight Girl/right attack 2.png",
+  },
+  elf_archer: null,
+  swordsman: null,
+  shrine_maiden: null,
+  witch: null,
+  shield_bearer: null,
+  hunter: null,
+  ice_mage: null,
+  sky_valkyrie: null,
+  moon_saint: null,
+  demon_slayer: null,
+  glacial_empress: null,
+  astral_archmage: null,
+  crimson_queen: null,
+  slime_whisperer: null,
+  void_chronicler: null,
+  enemy_slime: null,
+  enemy_shroom: null,
+  enemy_snow: null,
+  enemy_bat: null,
+  enemy_ghost: null,
+  boss_slime: null,
+  boss_treant: null,
+  boss_dragon: null,
+  boss_queen: null,
+  boss_titan: null
+};
+const loadedImages = {};
+function getSpriteImage(path) {
+  if (!path) return null;
+  if (!loadedImages[path]) {
+    const img = new Image();
+    img.src = path;
+    loadedImages[path] = img;
+  }
+  return loadedImages[path].complete && loadedImages[path].naturalWidth > 0
+    ? loadedImages[path]
+    : null;
+}
+function preloadSprites() {
+  const collect = (val) => {
+    if (!val) return;
+    if (typeof val === "string") {
+      getSpriteImage(val);
+    } else if (typeof val === "object") {
+      Object.values(val).forEach(collect);
+    }
+  };
+  Object.values(SPRITE_CONFIG).forEach(collect);
+}
+/* ============================================================================
+2. GAME DATA
+   ============================================================================ */
+const SAVE_KEY = "chibi_guild_mobile_v11";
+const FACTIONS = {
+  Forest: { name: "Forest 🌿", perk: "+1.5 HP/s regen" },
+  Moon:   { name: "Moon 🌙",   perk: "+25% AOE size" },
+  Sky:    { name: "Sky ⚡",    perk: "+18% speed" },
+  Demon:  { name: "Demon 🔥",  perk: "+25% damage" },
+  Frost:  { name: "Frost ❄️",  perk: "Chills foes" }
+};
+const HERO_DB = [
+  { id: "knight_girl",     name: "Knight Girl",     emoji: "👧", alt: "👸", role: "Tank",    faction: "Forest", rarity: "Common",    cost: 25,  dmg: 2, rate: 780,  color: "#ff85b3", quote: "Shields up! I've got the front!", story: "Bright-eyed guardian from Green Plains." },
+  { id: "elf_archer",      name: "Elf Archer",      emoji: "🏹", alt: "🧝‍♀️", role: "Archer",  faction: "Forest", rarity: "Common",    cost: 30,  dmg: 2, rate: 540,  color: "#4ade80", quote: "Swift arrows from the deep woods.", story: "Agile ranger who spots foes from afar." },
+  { id: "swordsman",       name: "Swordsman",       emoji: "🗡️", alt: "⚔️", role: "Warrior", faction: "Sky",    rarity: "Common",    cost: 30,  dmg: 3, rate: 640,  color: "#fb923c", quote: "Cutting through the storm!", story: "Sky-fleet duelist with a heavy blade." },
+  { id: "shrine_maiden",   name: "Shrine Maiden",   emoji: "⛩️", alt: "🌸", role: "Support", faction: "Forest", rarity: "Rare",      cost: 45,  dmg: 1, rate: 1050, color: "#f9a8d4", quote: "Gentle blessings for every ally.", story: "Heals the party with shrine charms." },
+  { id: "witch",           name: "Starlight Witch", emoji: "🧙‍♀️", alt: "✨", role: "Mage",    faction: "Moon",   rarity: "Rare",      cost: 50,  dmg: 2, rate: 1000, color: "#c084fc", quote: "Boom—starlight splash!", story: "Moon Academy student of burst magic." },
+  { id: "shield_bearer",   name: "Aegis Bearer",    emoji: "🛡️", alt: "🏰", role: "Tank",    faction: "Sky",    rarity: "Rare",      cost: 50,  dmg: 2, rate: 840,  color: "#60a5fa", quote: "Hold the line!", story: "Heavy defender of Sky Empire." },
+  { id: "hunter",          name: "Frost Hunter",    emoji: "🎯", alt: "🐺", role: "Archer",  faction: "Frost",  rarity: "Rare",      cost: 55,  dmg: 3, rate: 560,  color: "#38bdf8", quote: "Cold aim, clean shot.", story: "Tracker of the Frozen Peaks." },
+  { id: "ice_mage",        name: "Ice Mage",        emoji: "❄️", alt: "💎", role: "Mage",    faction: "Frost",  rarity: "Epic",      cost: 85,  dmg: 3, rate: 960,  color: "#67e8f9", quote: "Let frost slow their rush!", story: "Freezes waves with icy blasts." },
+  { id: "sky_valkyrie",    name: "Sky Valkyrie",    emoji: "⚡", alt: "🪽", role: "Warrior", faction: "Sky",    rarity: "Epic",      cost: 90,  dmg: 4, rate: 540,  color: "#fde047", quote: "Lightning strike!", story: "High-speed airborne vanguard." },
+  { id: "moon_saint",      name: "Moon Saint",      emoji: "🌙", alt: "🕊️", role: "Support", faction: "Moon",   rarity: "Epic",      cost: 90,  dmg: 2, rate: 920,  color: "#e9d5ff", quote: "Lunar light mends all wounds.", story: "High healer of Moon Academy." },
+  { id: "demon_slayer",    name: "Demon Slayer",    emoji: "🔥", alt: "👹", role: "Warrior", faction: "Demon",  rarity: "Legendary", cost: 150, dmg: 6, rate: 490,  color: "#f87171", quote: "Blazing edge unleashed!", story: "Fierce warrior of the Demon Realm." },
+  { id: "glacial_empress", name: "Glacial Empress", emoji: "👑", alt: "🧊", role: "Tank",    faction: "Frost",  rarity: "Legendary", cost: 150, dmg: 4, rate: 740,  color: "#93c5fd", quote: "Winter obeys my crown.", story: "Sovereign tank of Frost Dominion." },
+  { id: "astral_archmage", name: "Astral Archmage", emoji: "🔮", alt: "🌌", role: "Mage",    faction: "Moon",   rarity: "Legendary", cost: 160, dmg: 5, rate: 880,  color: "#a855f7", quote: "Cosmos aligned!", story: "Master of wide arcane explosions." },
+  { id: "crimson_queen",   name: "Crimson Seraph",  emoji: "😈", alt: "🦋", role: "Mage",    faction: "Demon",  rarity: "Mythic",    cost: 260, dmg: 8, rate: 760,  color: "#fb7185", quote: "Together we rule the field!", story: "Mythic mage of crimson flame." },
+  { id: "slime_whisperer", name: "Slime Princess",  emoji: "🍮", alt: "👑", role: "Support", faction: "Forest", rarity: "Mythic",    secret: true, hint: "Clear World 1 Boss.", dmg: 4, rate: 700, color: "#5eead4", quote: "Boing! Squad time!", story: "Secret royal slime ally." },
+  { id: "void_chronicler", name: "Chrono Cat",      emoji: "🐱", alt: "⏳", role: "Archer",  faction: "Moon",   rarity: "Mythic",    secret: true, hint: "Get 100 total kills.", dmg: 7, rate: 420, color: "#fcd34d", quote: "Meow! Right on time!", story: "Secret time-traveling cat archer." }
+];
+const GEAR_DB = [
+  { id: "wooden_sword",  name: "Wooden Sword",  slot: "Weapon",    rarity: "Common",    dmg: 1, hp: 0,  spd: 0,    rateMult: 1,    desc: "+1 DMG" },
+  { id: "silver_bow",    name: "Silver Bow",    slot: "Weapon",    rarity: "Rare",      dmg: 2, hp: 0,  spd: 0,    rateMult: 0.92, desc: "+2 DMG, +8% Spd" },
+  { id: "wizard_staff",  name: "Wizard Staff",  slot: "Weapon",    rarity: "Epic",      dmg: 4, hp: 0,  spd: 0,    rateMult: 0.88, desc: "+4 DMG, +12% Spd" },
+  { id: "cloth_tunic",   name: "Guild Tunic",   slot: "Armour",    rarity: "Common",    dmg: 0, hp: 25, spd: 0,    rateMult: 1,    desc: "+25 HP" },
+  { id: "paladin_plate", name: "Starlight Mail",slot: "Armour",    rarity: "Epic",      dmg: 1, hp: 65, spd: 0,    rateMult: 1,    desc: "+65 HP, +1 DMG" },
+  { id: "dragon_ring",   name: "Dragon Ring",   slot: "Accessory", rarity: "Legendary", dmg: 4, hp: 20, spd: 0.08, rateMult: 0.9,  desc: "+4 DMG, +20 HP" },
+  { id: "moon_pendant",  name: "Moon Pendant",  slot: "Charm",     rarity: "Rare",      dmg: 1, hp: 30, spd: 0.12, rateMult: 0.95, desc: "+12% Move, +30 HP" }
+];
+const STAGES = [
+  { id: 0, name: "Green Plains",  ground: "#1d352e", tile: "#244239", bossName: "Giant Slime",    bossEmoji: "🟢", enemyEmoji: "👾", enemySprite: "enemy_slime", bossSprite: "boss_slime",  maxRooms: 50, eHp: 4,  bHp: 48,  gold: 35,  tickets: 2, endless: false },
+  { id: 1, name: "Moon Forest",   ground: "#1a283d", tile: "#22344f", bossName: "Ancient Treant", bossEmoji: "🌳", enemyEmoji: "🍄", enemySprite: "enemy_shroom",bossSprite: "boss_treant", maxRooms: 50, eHp: 7,  bHp: 95,  gold: 65,  tickets: 3, endless: false },
+  { id: 2, name: "Frozen Peaks",  ground: "#1b2e42", tile: "#253e59", bossName: "Ice Dragon",     bossEmoji: "🐉", enemyEmoji: "⛄", enemySprite: "enemy_snow",  bossSprite: "boss_dragon", maxRooms: 50, eHp: 12, bHp: 170, gold: 110, tickets: 5, endless: false },
+  { id: 3, name: "Demon Citadel", ground: "#331724", tile: "#421e2f", bossName: "Demon Queen",    bossEmoji: "👿", enemyEmoji: "🦇", enemySprite: "enemy_bat",   bossSprite: "boss_queen",  maxRooms: 50, eHp: 18, bHp: 280, gold: 180, tickets: 8, endless: false },
+  { id: 4, name: "Endless Mode",  ground: "#181429", tile: "#221c38", bossName: "Abyss Titan",    bossEmoji: "💀", enemyEmoji: "👻", enemySprite: "enemy_ghost", bossSprite: "boss_titan",  maxRooms: 999999, eHp: 6, bHp: 120, gold: 50, tickets: 3, endless: true }
+];
+/* ============================================================================
+3. SAVE & GUILD SYSTEMS
+   ============================================================================ */
+const DEFAULT_STATE = {
+  gold: 60,
+  tickets: 5,
+  gifts: 3,
+  pity: 0,
+  totalKills: 0,
+  unlockedStages: 1,
+  selectedStage: 0,
+  bestRooms: {},
+  squad: ["knight_girl", "elf_archer", null, null],
+  heroes: {
+    knight_girl: { level: 1, stars: 1, shards: 0, affinity: 0, altOutfit: false },
+    elf_archer:  { level: 1, stars: 1, shards: 0, affinity: 0, altOutfit: false }
+  },
+  tavern: ["swordsman", "witch", "shrine_maiden"],
+  ownedGear: ["wooden_sword", "cloth_tunic"],
+  equipped: { Weapon: "wooden_sword", Armour: "cloth_tunic", Accessory: null, Charm: null }
+};
+let state = structuredClone(DEFAULT_STATE);
+let currentTab = "expedition";
+let viewW = 390;
+let viewH = 700;
+function save() {
+  localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+}
+function load() {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (!raw) return;
+  try {
+    const parsed = JSON.parse(raw);
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      ...parsed,
+      bestRooms: parsed.bestRooms || {},
+      squad: Array.isArray(parsed.squad) ? parsed.squad.slice(0, 4) : structuredClone(DEFAULT_STATE.squad),
+      heroes: { ...structuredClone(DEFAULT_STATE.heroes), ...(parsed.heroes || {}) },
+      equipped: { ...structuredClone(DEFAULT_STATE.equipped), ...(parsed.equipped || {}) }
+    };
+    while (state.squad.length < 4) state.squad.push(null);
+    if (!state.squad[0]) state.squad[0] = "knight_girl";
+  } catch (e) {}
+}
+function resetProgress() {
+  localStorage.removeItem(SAVE_KEY);
+  localStorage.removeItem("chibi_guild_mobile_v10");
+  state = structuredClone(DEFAULT_STATE);
+  save();
+  renderGuild();
+}
+function heroEmoji(id) {
+  const h = HERO_DB.find(x => x.id === id);
+  if (!h) return "❓";
+  return state.heroes[id]?.altOutfit ? h.alt : h.emoji;
+}
+function portraitHtml(id, fallbackEmoji = "❓") {
+  const h = HERO_DB.find(x => x.id === id);
+  let imgUrl = SPRITE_CONFIG[id];
+  if (imgUrl && typeof imgUrl === "object") {
+    imgUrl = imgUrl.idle || imgUrl.front;
+  }
+  if (imgUrl) {
+    return `<div class="portrait-badge"><img src="${imgUrl}" alt="${h ? h.name : ""}"></div>`;
+  }
+  return `<div class="portrait-badge">${h ? heroEmoji(id) : fallbackEmoji}</div>`;
+}
+function heroStats(id) {
+  const h = HERO_DB.find(x => x.id === id);
+  const p = state.heroes[id] || { level: 1, stars: 1, affinity: 0 };
+  const mult = 1 + (p.level - 1) * 0.22 + (p.stars - 1) * 0.35 + Math.floor(p.affinity / 20) * 0.1;
+  return {
+    dmg: Math.max(1, Math.round(h.dmg * mult)),
+    rate: Math.max(180, Math.round(h.rate / (1 + (p.level - 1) * 0.04)))
+  };
+}
+function getGearTotals() {
+  let gDmg = 0, gHp = 0, gSpd = 0, gRate = 1;
+  Object.values(state.equipped).forEach(gid => {
+    const g = GEAR_DB.find(x => x.id === gid);
+    if (!g) return;
+    gDmg += g.dmg;
+    gHp += g.hp;
+    gSpd += g.spd;
+    gRate *= g.rateMult;
+  });
+  return { gDmg, gHp, gSpd, gRate };
+}
+function getSynergies() {
+  const active = state.squad.filter(Boolean).map(id => HERO_DB.find(h => h.id === id)).filter(Boolean);
+  const fCount = {}, rCount = {};
+  active.forEach(h => {
+    fCount[h.faction] = (fCount[h.faction] || 0) + 1;
+    rCount[h.role] = (rCount[h.role] || 0) + 1;
+  });
+  const list = [];
+  Object.entries(fCount).forEach(([k, c]) => {
+    if (c >= 2 && FACTIONS[k]) list.push(`${FACTIONS[k].name} (2+): ${FACTIONS[k].perk}`);
+  });
+  Object.entries(rCount).forEach(([k, c]) => {
+    if (c >= 2) list.push(`${k} Duo (2+): +20% ${k} DMG`);
+  });
+  return { list, fCount, rCount };
+}
+function getSquadSummary() {
+  const { fCount, rCount } = getSynergies();
+  const { gDmg, gHp, gSpd } = getGearTotals();
+  const activeIds = state.squad.filter(Boolean);
+  const dMult = (fCount.Demon || 0) >= 2 ? 1.25 : 1;
+  let totalDmg = 0;
+  activeIds.forEach(id => {
+    const h = HERO_DB.find(x => x.id === id);
+    if (!h) return;
+    const st = heroStats(id);
+    const rMult = (rCount[h.role] || 0) >= 2 ? 1.2 : 1;
+    totalDmg += Math.max(1, Math.round((st.dmg + gDmg) * rMult * dMult));
+  });
+  const tanks = activeIds.filter(id => HERO_DB.find(h => h.id === id)?.role === "Tank").length;
+  const estHp = 110 + gHp + tanks * 45;
+  const moveBonusPct = Math.round((gSpd + ((fCount.Sky || 0) >= 2 ? 0.18 : 0)) * 100);
+  return {
+    activeCount: activeIds.length,
+    totalDmg,
+    estHp,
+    moveBonusPct
+  };
+}
+function openTab(name, btn) {
+  currentTab = name;
+  ["tavern", "squad", "expedition", "bonds", "codex"].forEach(t => {
+    const el = document.getElementById("tab-" + t);
+    if (el) el.style.display = t === name ? "flex" : "none";
+  });
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === name);
+  });
+  if (btn) btn.classList.add("active");
+  renderGuild();
+}
+function renderFormationSelectors(containerId) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  const ownedIds = Object.keys(state.heroes);
+  el.innerHTML = state.squad.map((id, i) => {
+    const opts = [
+      i > 0 ? `<option value="">Empty</option>` : "",
+      ...ownedIds.map(hid => {
+        const h = HERO_DB.find(x => x.id === hid);
+        if (!h) return "";
+        const taken = state.squad.includes(hid) && state.squad[i] !== hid;
+        return `<option value="${hid}" ${id === hid ? "selected" : ""} ${taken ? "disabled" : ""}>${h.name} (${h.role} • ${h.faction})</option>`;
+      })
+    ].join("");
+    return `
+      <div class="list-item">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+          ${id ? portraitHtml(id) : `<div class="portrait-badge">➕</div>`}
+          <span style="font-size:12px; font-weight:700; white-space:nowrap;">${i === 0 ? "👑 Leader" : "🤝 Sub " + i}</span>
+        </div>
+        <select style="background:#14182b; color:#fff; border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-size:12px; max-width:54%;" onchange="setSlot(${i}, this.value)">
+          ${opts}
+        </select>
+      </div>
+    `;
+  }).join("");
+}
+function renderBonds() {
+  const bondsGiftsEl = document.getElementById("bonds-gifts");
+  if (bondsGiftsEl) bondsGiftsEl.innerText = state.gifts;
+  const bondsListEl = document.getElementById("bonds-list");
+  if (!bondsListEl) return;
+  const ownedIds = Object.keys(state.heroes);
+  bondsListEl.innerHTML = ownedIds.map(id => {
+    const h = HERO_DB.find(x => x.id === id);
+    const p = state.heroes[id];
+    if (!h || !p) return "";
+    const bondLevel = Math.floor(p.affinity / 10) + 1;
+    const progressPct = Math.min(100, ((p.affinity % 50) / 50) * 100 || (p.affinity >= 50 ? 100 : 0));
+    return `
+      <div class="card-box r-${h.rarity}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${portraitHtml(id)}
+            <div>
+              <div style="font-size:13px; font-weight:800;">${h.name} <span style="font-size:11px; color:var(--muted);">Bond Lv.${bondLevel}</span></div>
+              <div style="font-size:11px; color:#f472b6;">❤️ Affinity: <b>${p.affinity}</b> • ${p.altOutfit ? `Outfit: Alt (${h.alt})` : "Outfit: Base"}</div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button ${state.gifts < 1 ? "disabled" : ""} onclick="sendGift('${id}')">🎁 Gift (+10)</button>
+            ${p.affinity >= 50 ? `<button class="blue" onclick="swapOutfit('${id}')">👗 ${p.altOutfit ? "Base" : "Alt"}</button>` : ""}
+          </div>
+        </div>
+        <div class="bond-meter"><div class="bond-meter-fill" style="width:${progressPct}%;"></div></div>
+        <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px; font-size:12px;">
+          <div class="upg-choice" style="cursor:default; margin-bottom:0; padding:8px;">
+            <b>💬 Quote (10+):</b> ${p.affinity >= 10 ? `"${h.quote}"` : "🔒 Reach 10 Affinity"}
+          </div>
+          <div class="upg-choice" style="cursor:default; margin-bottom:0; padding:8px;">
+            <b>📜 Story (25+):</b> ${p.affinity >= 25 ? h.story : "🔒 Reach 25 Affinity"}
+          </div>
+          <div class="upg-choice" style="cursor:default; margin-bottom:0; padding:8px;">
+            <b>👗 Alt Outfit (50+):</b> ${p.affinity >= 50 ? `Unlocked (${h.alt}) — toggle anytime` : "🔒 Reach 50 Affinity"}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+function renderGuild() {
+  const ownedCount = Object.keys(state.heroes).length;
+  document.getElementById("ui-gold").innerText = state.gold;
+  document.getElementById("ui-tickets").innerText = state.tickets;
+  document.getElementById("ui-gifts").innerText = state.gifts;
+  document.getElementById("ui-codex").innerText = `${ownedCount}/${HERO_DB.length}`;
+  document.getElementById("ui-pity").innerText = state.pity;
+  renderFormationSelectors("expedition-formation");
+  const { list: synList } = getSynergies();
+  document.getElementById("synergy-list").innerHTML = synList.length
+    ? synList.map(s => `<div class="synergy-tag">✨ ${s}</div>`).join("")
+    : `<div style="font-size:12px; color:var(--muted);">Match 2+ Faction or Role heroes for bonuses.</div>`;
+  document.getElementById("stage-picker").innerHTML = STAGES.map(st => {
+    const open = st.endless || st.id < state.unlockedStages;
+    const sel = state.selectedStage === st.id;
+    const best = state.bestRooms[st.id] || 0;
+    return `
+      <div class="stage-item ${sel ? "selected" : ""}" style="opacity:${open ? 1 : 0.45};" onclick="${open ? `pickStage(${st.id})` : ""}">
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+          <span>${st.bossEmoji} ${st.name}</span>
+          <span>${open ? (sel ? "✓" : "Open") : "🔒"}</span>
+        </div>
+        <div style="font-size:11px; color:var(--muted); margin-top:2px;">
+          ${st.endless ? `Endless rooms • Best: Room ${best}` : `50 Rooms (Best: ${best}/50) • Boss: ${st.bossName} • +${st.gold}G +${st.tickets}🎟️`}
+        </div>
+      </div>
+    `;
+  }).join("");
+  const sum = getSquadSummary();
+  document.getElementById("squad-stats").innerHTML = `
+    <div class="stat-tile"><div class="stat-label">Squad Power (DMG)</div><div class="stat-val" style="color:var(--gold);">⚔️ ${sum.totalDmg}</div></div>
+    <div class="stat-tile"><div class="stat-label">Estimated Max HP</div><div class="stat-val" style="color:var(--green);">💚 ${sum.estHp}</div></div>
+    <div class="stat-tile"><div class="stat-label">Active Units</div><div class="stat-val" style="color:var(--accent-2);">👥 ${sum.activeCount}/4</div></div>
+    <div class="stat-tile"><div class="stat-label">Move Bonus</div><div class="stat-val" style="color:var(--accent);">👟 +${sum.moveBonusPct}%</div></div>
+  `;
+  renderFormationSelectors("squad-formation");
+  const ownedIds = Object.keys(state.heroes);
+  document.getElementById("roster-list").innerHTML = ownedIds.map(id => {
+    const h = HERO_DB.find(x => x.id === id);
+    const p = state.heroes[id];
+    if (!h || !p) return "";
+    const st = heroStats(id);
+    const lvCost = p.level * 20;
+    const shCost = p.stars * 10;
+    return `
+      <div class="list-item r-${h.rarity}" style="flex-direction:column; align-items:stretch;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${portraitHtml(id)}
+            <div>
+              <div style="font-size:13px; font-weight:700;">${h.name} <span style="font-size:11px;">Lv.${p.level} ${"★".repeat(p.stars)}</span></div>
+              <div style="font-size:11px; color:var(--muted);">${h.role} • ${h.faction} • DMG ${st.dmg} • ❤️ ${p.affinity}</div>
+            </div>
+          </div>
+          <button class="secondary" onclick="openTab('bonds', document.querySelector('.nav-btn[data-tab=bonds]'))">💖 Bond</button>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button style="flex:1;" ${state.gold < lvCost ? "disabled" : ""} onclick="lvlUpHero('${id}')">Lv+ (${lvCost}G)</button>
+          <button class="blue" style="flex:1;" ${p.shards < shCost || p.stars >= 5 ? "disabled" : ""} onclick="starUpHero('${id}')">★+ (${p.shards}/${shCost})</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+  const slots = ["Weapon", "Armour", "Accessory", "Charm"];
+  document.getElementById("equipped-list").innerHTML = slots.map(sl => {
+    const g = GEAR_DB.find(x => x.id === state.equipped[sl]);
+    return `
+      <div class="list-item">
+        <div>
+          <div style="font-size:11px; color:var(--muted);">${sl}</div>
+          <div class="${g ? "r-" + g.rarity : ""}" style="font-size:12px; font-weight:700;">${g ? `${g.name} (${g.desc})` : "None"}</div>
+        </div>
+        ${g ? `<button class="secondary" onclick="unequip('${sl}')">Remove</button>` : ""}
+      </div>
+    `;
+  }).join("");
+  document.getElementById("gear-inventory").innerHTML = state.ownedGear.map(gid => {
+    const g = GEAR_DB.find(x => x.id === gid);
+    if (!g) return "";
+    const eq = state.equipped[g.slot] === g.id;
+    return `
+      <div class="list-item">
+        <div>
+          <div class="r-${g.rarity}" style="font-size:12px; font-weight:700;">[${g.rarity}] ${g.name} (${g.slot})</div>
+          <div style="font-size:11px; color:var(--muted);">${g.desc}</div>
+        </div>
+        <button ${eq ? "disabled" : ""} onclick="equip('${g.id}')">${eq ? "Equipped" : "Equip"}</button>
+      </div>
+    `;
+  }).join("");
+  document.getElementById("tavern-pool").innerHTML = state.tavern.map(id => {
+    const h = HERO_DB.find(x => x.id === id);
+    if (!h) return "";
+    const owned = Boolean(state.heroes[id]);
+    return `
+      <div class="list-item">
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${portraitHtml(id)}
+          <div>
+            <div class="r-${h.rarity}" style="font-size:13px; font-weight:700;">${h.name}</div>
+            <div style="font-size:11px; color:var(--muted);">${h.rarity} • ${h.role} • ${FACTIONS[h.faction].name}</div>
+          </div>
+        </div>
+        <button ${state.gold < h.cost ? "disabled" : ""} onclick="buyTavern('${id}')">${owned ? "+10 Shards" : "Recruit"} (${h.cost}G)</button>
+      </div>
+    `;
+  }).join("");
+  renderBonds();
+  document.getElementById("codex-list").innerHTML = HERO_DB.map(h => {
+    const unl = Boolean(state.heroes[h.id]);
+    return `
+      <div class="list-item r-${h.rarity}" style="opacity:${unl ? 1 : 0.55};">
+        <div style="display:flex; align-items:center; gap:8px;">
+          ${unl ? portraitHtml(h.id) : `<div class="portrait-badge">❓</div>`}
+          <div>
+            <div style="font-size:13px; font-weight:700;">${unl ? h.name : (h.secret ? "Secret Hero" : "Undiscovered")}</div>
+            <div style="font-size:11px; color:var(--muted);">${unl ? `${h.rarity} • ${h.role} • ${h.story}` : (h.secret ? `Hint: ${h.hint}` : "Recruit in Tavern or Summon")}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+function setSlot(i, val) {
+  state.squad[i] = val || null;
+  if (!state.squad[0]) state.squad[0] = "knight_girl";
+  save();
+  renderGuild();
+}
+function pickStage(id) {
+  state.selectedStage = id;
+  save();
+  renderGuild();
+}
+function rollTavern(paid) {
+  if (paid) {
+    if (state.gold < 20) return;
+    state.gold -= 20;
+  }
+  const pool = HERO_DB.filter(h => !h.secret).sort(() => 0.5 - Math.random());
+  state.tavern = pool.slice(0, 3).map(h => h.id);
+  save();
+  renderGuild();
+}
+function giveHero(id, shards = 10) {
+  if (!state.heroes[id]) {
+    state.heroes[id] = { level: 1, stars: 1, shards: 0, affinity: 0, altOutfit: false };
+    const free = state.squad.indexOf(null);
+    if (free !== -1) state.squad[free] = id;
+    return "NEW!";
+  }
+  state.heroes[id].shards += shards;
+  return `+${shards} Shards`;
+}
+function buyTavern(id) {
+  const h = HERO_DB.find(x => x.id === id);
+  if (!h || state.gold < h.cost) return;
+  state.gold -= h.cost;
+  giveHero(id, 10);
+  save();
+  renderGuild();
+}
+function doGacha(n) {
+  if (state.tickets < n) return;
+  state.tickets -= n;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    state.pity++;
+    let rar = "Common";
+    if (state.pity >= 20) {
+      state.pity = 0;
+      rar = Math.random() < 0.25 ? "Mythic" : "Legendary";
+    } else {
+      const r = Math.random() * 100;
+      if (r < 2) { state.pity = 0; rar = "Mythic"; }
+      else if (r < 9) { state.pity = 0; rar = "Legendary"; }
+      else if (r < 25) rar = "Epic";
+      else if (r < 55) rar = "Rare";
+    }
+    const list = HERO_DB.filter(h => !h.secret && h.rarity === rar);
+    const pick = list[Math.floor(Math.random() * list.length)];
+    out.push(`<div class="r-${pick.rarity}">${pick.emoji} <b>${pick.name}</b> [${rar}] — ${giveHero(pick.id, 10)}</div>`);
+  }
+  document.getElementById("gacha-log").innerHTML = out.join("");
+  save();
+  renderGuild();
+}
+function lvlUpHero(id) {
+  const p = state.heroes[id];
+  const cost = p.level * 20;
+  if (!p || state.gold < cost) return;
+  state.gold -= cost;
+  p.level++;
+  save();
+  renderGuild();
+}
+function starUpHero(id) {
+  const p = state.heroes[id];
+  const cost = p.stars * 10;
+  if (!p || p.shards < cost || p.stars >= 5) return;
+  p.shards -= cost;
+  p.stars++;
+  save();
+  renderGuild();
+}
+function sendGift(id) {
+  if (state.gifts < 1 || !state.heroes[id]) return;
+  state.gifts--;
+  state.heroes[id].affinity += 10;
+  save();
+  renderGuild();
+}
+function swapOutfit(id) {
+  if (!state.heroes[id]) return;
+  state.heroes[id].altOutfit = !state.heroes[id].altOutfit;
+  save();
+  renderGuild();
+}
+function equip(gid) {
+  const g = GEAR_DB.find(x => x.id === gid);
+  if (!g) return;
+  state.equipped[g.slot] = gid;
+  save();
+  renderGuild();
+}
+function unequip(sl) {
+  state.equipped[sl] = null;
+  save();
+  renderGuild();
+}
+/* ============================================================================
+4. CANVAS ARCHERO-STYLE MOVABLE 50-ROOM GAMEPLAY + MOBILE JOYSTICK
+   ============================================================================ */
+const canvas = document.getElementById("game-canvas");
+const ctx = canvas.getContext("2d");
+const joyZone = document.getElementById("joystick-zone");
+const joyBase = document.getElementById("joy-base");
+const joyKnob = document.getElementById("joy-knob");
+let run = null;
+let lastFrameTs = null;
+const keys = {};
+let joy = { active: false, originX: 0, originY: 0, dx: 0, dy: 0 };
+window.addEventListener("keydown", e => keys[e.key.toLowerCase()] = true);
+window.addEventListener("keyup", e => keys[e.key.toLowerCase()] = false);
+function resizeCanvas() {
+  const rect = document.getElementById("battle-screen").getBoundingClientRect();
+  viewW = Math.max(300, Math.floor(rect.width));
+  viewH = Math.max(300, Math.floor(rect.height));
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.floor(viewW * dpr);
+  canvas.height = Math.floor(viewH * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+}
+window.addEventListener("resize", resizeCanvas);
+function pauseBattle() {
+  if (!run || run.over || run.paused) return;
+  run.paused = true;
+  endJoy();
+  document.getElementById("pause-btn").innerHTML = "▶";
+  document.getElementById("pause-modal").style.display = "flex";
+}
+function resumeBattle() {
+  if (!run || run.over) return;
+  document.getElementById("pause-modal").style.display = "none";
+  document.getElementById("pause-btn").innerHTML = "❚❚";
+  lastFrameTs = null;
+  run.paused = false;
+  if (run.pendingLevelUps > 0) {
+    openNextPendingLevelUp();
+  } else if (run.pendingVictory && run.drops.length === 0) {
+    run.pendingVictory = false;
+    endBattle(true, false);
+  }
+}
+function returnToHomeScreen() {
+  document.getElementById("pause-modal").style.display = "none";
+  document.getElementById("level-modal").style.display = "none";
+  document.getElementById("result-modal").style.display = "none";
+  document.getElementById("pause-btn").innerHTML = "❚❚";
+  endJoy();
+  run = null;
+  lastFrameTs = null;
+  document.getElementById("battle-screen").style.display = "none";
+  document.getElementById("guild-screen").style.display = "flex";
+  openTab("expedition", document.querySelector('.nav-btn[data-tab="expedition"]'));
+}
+document.addEventListener("click", e => {
+  if (e.target.closest("#pause-btn")) {
+    if (!run || run.over) return;
+    if (run.paused && document.getElementById("pause-modal").style.display === "flex") {
+      resumeBattle();
+    } else {
+      pauseBattle();
+    }
+  }
+});
+function startJoy(clientX, clientY) {
+  joy.active = true;
+  joy.originX = clientX;
+  joy.originY = clientY;
+  joy.dx = 0;
+  joy.dy = 0;
+  joyBase.style.display = "block";
+  joyKnob.style.display = "block";
+  joyBase.style.left = clientX + "px";
+  joyBase.style.top = clientY + "px";
+  joyKnob.style.left = clientX + "px";
+  joyKnob.style.top = clientY + "px";
+}
+function moveJoy(clientX, clientY) {
+  if (!joy.active) return;
+  const maxR = 42;
+  let vx = clientX - joy.originX;
+  let vy = clientY - joy.originY;
+  const d = Math.hypot(vx, vy);
+  if (d > maxR) {
+    vx = (vx / d) * maxR;
+    vy = (vy / d) * maxR;
+  }
+  joy.dx = vx / maxR;
+  joy.dy = vy / maxR;
+  joyKnob.style.left = (joy.originX + vx) + "px";
+  joyKnob.style.top = (joy.originY + vy) + "px";
+}
+function endJoy() {
+  joy.active = false;
+  joy.dx = 0;
+  joy.dy = 0;
+  joyBase.style.display = "none";
+  joyKnob.style.display = "none";
+}
+joyZone.addEventListener("touchstart", e => {
+  const t = e.changedTouches[0];
+  startJoy(t.clientX, t.clientY);
+}, { passive: true });
+joyZone.addEventListener("touchmove", e => {
+  const t = e.changedTouches[0];
+  moveJoy(t.clientX, t.clientY);
+}, { passive: true });
+joyZone.addEventListener("touchend", endJoy);
+joyZone.addEventListener("touchcancel", endJoy);
+joyZone.addEventListener("mousedown", e => startJoy(e.clientX, e.clientY));
+window.addEventListener("mousemove", e => { if (joy.active) moveJoy(e.clientX, e.clientY); });
+window.addEventListener("mouseup", () => { if (joy.active) endJoy(); });
+function startBattle() {
+  document.getElementById("guild-screen").style.display = "none";
+  document.getElementById("battle-screen").style.display = "block";
+  document.getElementById("pause-modal").style.display = "none";
+  document.getElementById("pause-btn").innerHTML = "❚❚";
+  resizeCanvas();
+  const stage = STAGES[state.selectedStage] || STAGES[0];
+  const { fCount, rCount } = getSynergies();
+  const { gDmg, gHp, gSpd, gRate } = getGearTotals();
+  const tanks = state.squad.filter(id => id && HERO_DB.find(h => h.id === id)?.role === "Tank").length;
+  const maxHp = 110 + gHp + tanks * 45;
+  const squadUnits = state.squad.filter(Boolean).map((id, idx) => {
+    const h = HERO_DB.find(x => x.id === id);
+    const st = heroStats(id);
+    const rMult = (rCount[h.role] || 0) >= 2 ? 1.2 : 1;
+    const dMult = (fCount.Demon || 0) >= 2 ? 1.25 : 1;
+    return {
+      id,
+      name: h.name,
+      emoji: heroEmoji(id),
+      direction: "back",
+      facing: "back",
+      runFrame: 0,
+      moving: false,
+      attacking: false,
+      attackFrame: 1,
+      attackEnd: 0,
+      color: h.color,
+      role: h.role,
+      faction: h.faction,
+      x: viewW / 2 - idx * 24,
+      y: 900,
+      radius: idx === 0 ? 22 : 17,
+      dmg: Math.max(1, Math.round((st.dmg + gDmg) * rMult * dMult)),
+      rate: Math.max(170, Math.round(st.rate * gRate)),
+      lastAtk: 0,
+      delay: idx * 20,
+      flash: 0
+    };
+  });
+  run = {
+    paused: false,
+    over: false,
+    pendingVictory: false,
+    stage,
+    room: 1,
+    roomCleared: false,
+    magnetActive: false,
+    worldW: viewW,
+    worldH: Math.max(Math.round(viewH * 1.65), 1180),
+    camY: 0,
+    door: {
+      open: false,
+      x: viewW / 2,
+      y: 86,
+      w: 84,
+      h: 36,
+      openAnim: 0
+    },
+    squad: squadUnits,
+    trail: [],
+    speed: 3.8 * (1 + gSpd + ((fCount.Sky || 0) >= 2 ? 0.18 : 0)),
+    projSpd: ((fCount.Sky || 0) >= 2 ? 1.18 : 1) * 7.5,
+    aoeMult: (fCount.Moon || 0) >= 2 ? 1.25 : 1,
+    regen: (fCount.Forest || 0) >= 2 ? 1.5 : 0,
+    chillAll: (fCount.Frost || 0) >= 2,
+    hp: maxHp,
+    displayHp: maxHp,
+    maxHp,
+    level: 1,
+    exp: 0,
+    needExp: 4,
+    pendingLevelUps: 0,
+    kills: 0,
+    goldEarned: 0,
+    gearFound: [],
+    bonusDmg: 0,
+    rateMult: 1,
+    enemies: [],
+    shots: [],
+    enemyShots: [],
+    invulnTimer: 0,
+    drops: [],
+    fx: [],
+    popups: [],
+    lastRegen: 0
+  };
+  lastFrameTs = null;
+  document.getElementById("b-stage").innerText = stage.name;
+  startRoom(1);
+}
+function startRoom(roomNum) {
+  if (!run) return;
+  const st = run.stage;
+  run.room = roomNum;
+  run.roomCleared = false;
+  run.magnetActive = false;
+  run.pendingVictory = false;
+  run.enemies = [];
+  run.shots = [];
+  run.enemyShots = [];
+  run.drops = [];
+  run.trail = [];
+  run.worldW = viewW;
+  run.worldH = Math.max(Math.round(viewH * 1.65), 1180);
+  run.door = {
+    open: false,
+    x: run.worldW / 2,
+    y: 86,
+    w: 84,
+    h: 36,
+    openAnim: 0
+  };
+  const startX = run.worldW / 2;
+  const startY = run.worldH - 95;
+  run.squad.forEach((u, idx) => {
+    u.x = startX + (idx === 0 ? 0 : (idx % 2 === 1 ? -24 : 24));
+    u.y = startY + idx * 10;
+    u.direction = "back";
+    u.facing = "back";
+    u.moving = false;
+  });
+  run.camY = Math.max(0, Math.min(run.worldH - viewH, startY - viewH * 0.65));
+
+  const roomScale = 1 + (roomNum - 1) * 0.085;
+  const speedScale = 1 + Math.min(0.65, (roomNum - 1) * 0.012);
+  const isFinalBoss = !st.endless && roomNum === st.maxRooms;
+  const isMiniBoss = roomNum % 10 === 0 && !isFinalBoss;
+
+  if (isFinalBoss) {
+    spawnRoomEnemy(true, roomScale, speedScale, run.worldW / 2, 260, 1);
+    const escorts = 2 + Math.floor(roomNum / 15);
+    for (let i = 0; i < escorts; i++) {
+      const ex = run.worldW * (0.22 + (0.56 * i) / Math.max(1, escorts - 1));
+      spawnRoomEnemy(false, roomScale, speedScale, ex, 360);
+    }
+  } else if (isMiniBoss) {
+    spawnRoomEnemy(true, roomScale * 0.65, speedScale, run.worldW / 2, 260, 0.82);
+    const escorts = 2 + Math.floor(roomNum / 12);
+    for (let i = 0; i < escorts; i++) {
+      const ex = run.worldW * (0.2 + (0.6 * i) / Math.max(1, escorts - 1));
+      spawnRoomEnemy(false, roomScale, speedScale, ex, 370);
+    }
+  } else {
+    const count = Math.min(22, 6 + Math.floor((roomNum - 1) / 3));
+    for (let i = 0; i < count; i++) {
+      let ex = run.worldW / 2;
+      let ey = 260;
+      for (let attempt = 0; attempt < 8; attempt++) {
+        const zone = Math.random();
+        ex = 60 + Math.random() * Math.max(60, run.worldW - 120);
+        if (zone < 0.35) {
+          ey = startY - (140 + Math.random() * 220);
+        } else if (zone < 0.75) {
+          ey = run.worldH * (0.35 + Math.random() * 0.30);
+        } else {
+          ey = 130 + Math.random() * 220;
+        }
+        ey = Math.max(120, Math.min(run.worldH - 220, ey));
+        if (Math.hypot(ex - startX, ey - startY) >= 165) break;
+      }
+      spawnRoomEnemy(false, roomScale, speedScale, ex, ey);
+    }
+  }
+
+  // Layer Stage 1 archetypes (Chaser, Swarmer, Burst Shooter) and unlock Sniper on Stage 2+
+  if (!isFinalBoss && !isMiniBoss && run.enemies.length > 0) {
+    const isStageOne = st.id === 0;
+    const burstCount = isStageOne
+      ? (roomNum < 3 ? 0 : (roomNum < 12 ? 1 : 2))
+      : Math.min(3, 1 + Math.floor(roomNum / 10));
+    const swarmerCount = isStageOne
+      ? (roomNum < 2 ? 0 : (roomNum < 8 ? 1 : 2))
+      : Math.min(3, 1 + Math.floor(roomNum / 8));
+    const sniperCount = !isStageOne && roomNum >= 2
+      ? Math.min(2, 1 + Math.floor(roomNum / 18))
+      : 0;
+
+    let idx = 0;
+    for (let b = 0; b < burstCount && idx < run.enemies.length; b++, idx++) {
+      run.enemies[idx].kind = "burst";
+      run.enemies[idx].emoji = "🔮";
+      run.enemies[idx].speed = 1.1 * speedScale;
+      run.enemies[idx].atkTimer = 50 + b * 25;
+    }
+    for (let s = 0; s < swarmerCount && idx < run.enemies.length; s++, idx++) {
+      run.enemies[idx].kind = "swarmer";
+      run.enemies[idx].emoji = "🐸";
+      run.enemies[idx].radius = 14;
+      run.enemies[idx].speed = 2.15 * speedScale;
+      run.enemies[idx].maxHp = Math.max(2, Math.round(run.enemies[idx].maxHp * 0.65));
+      run.enemies[idx].hp = run.enemies[idx].maxHp;
+      run.enemies[idx].displayHp = run.enemies[idx].maxHp;
+    }
+    for (let sn = 0; sn < sniperCount && idx < run.enemies.length; sn++, idx++) {
+      run.enemies[idx].kind = "sniper";
+      run.enemies[idx].emoji = "🎯";
+      run.enemies[idx].speed = 0.75 * speedScale;
+      run.enemies[idx].laserState = "tracking";
+      run.enemies[idx].laserTimer = 75 + sn * 30;
+    }
+  }
+
+  addPopup(startX, startY - 46, isFinalBoss ? `BOSS • ROOM ${roomNum}` : `ROOM ${roomNum}`, "#7dd3fc");
+  syncHud();
+}
+function spawnRoomEnemy(isBoss, hpScale, speedScale, x, y, radiusMult = 1, kind = "chaser") {
+  if (!run) return;
+  const st = run.stage;
+  const isSwarmer = !isBoss && kind === "swarmer";
+  const isBurst = !isBoss && kind === "burst";
+  const isSniper = !isBoss && kind === "sniper";
+
+  const hpMult = isSwarmer ? 0.65 : (isBurst ? 0.85 : (isSniper ? 0.8 : 1));
+  const baseSpd = isBoss ? 1.15 : (isSwarmer ? 2.15 : (isBurst ? 1.1 : (isSniper ? 0.75 : 1.5)));
+  const baseRad = isBoss ? 38 : (isSwarmer ? 14 : 17);
+  const emoji = isBoss
+    ? st.bossEmoji
+    : (isBurst ? "🔮" : (isSniper ? "🎯" : (isSwarmer ? "🐸" : st.enemyEmoji)));
+
+  const maxHp = Math.max(2, Math.round((isBoss ? st.bHp : st.eHp) * hpScale * hpMult));
+  run.enemies.push({
+    x,
+    y,
+    radius: Math.round(baseRad * radiusMult),
+    hp: maxHp,
+    displayHp: maxHp,
+    maxHp,
+    speed: baseSpd * speedScale,
+    emoji,
+    spriteKey: isBoss ? st.bossSprite : st.enemySprite,
+    isBoss,
+    kind: isBoss ? "boss" : kind,
+    chill: 0,
+    flash: 0,
+    hitSlow: 0,
+    kbVx: 0,
+    kbVy: 0,
+    atkTimer: 55 + Math.random() * 45,
+    burstLeft: 0,
+    burstGap: 0,
+    aimAngle: Math.PI / 2,
+    jumpTimer: 50,
+    jumping: false,
+    laserState: "idle",
+    laserTimer: 0,
+    laserHit: false
+  });
+}
+function syncHud() {
+  if (!run) return;
+  document.getElementById("b-exp").style.width = `${Math.min(100, (run.exp / run.needExp) * 100)}%`;
+  document.getElementById("b-lv").innerText = run.level;
+  document.getElementById("b-room").innerText = run.stage.endless
+    ? `Room ${run.room}`
+    : `Room ${run.room}/${run.stage.maxRooms}`;
+  document.getElementById("b-gold").innerText = run.goldEarned;
+}
+function addPopup(x, y, text, color = "#fff") {
+  if (!run) return;
+  run.popups.push({ x, y, text, color, life: 36 });
+}
+function addRing(x, y, r, color) {
+  if (!run) return;
+  run.fx.push({ x, y, r, color, life: 14 });
+}
+function nearestFoe(x, y, maxD = Infinity) {
+  if (!run) return null;
+  let best = null, bd = maxD;
+  for (const e of run.enemies) {
+    if (e.hp <= 0) continue;
+    const d = Math.hypot(x - e.x, y - e.y);
+    if (d < bd) { bd = d; best = e; }
+  }
+  return best;
+}
+function unitAttack(u, ts) {
+  if (!run || run.enemies.length === 0) return;
+  const dmg = u.dmg + run.bonusDmg;
+  if (u.role === "Support") {
+    run.hp = Math.min(run.maxHp, run.hp + 5);
+    addPopup(u.x, u.y - 18, "+5 HP", "#4ade80");
+    addRing(u.x, u.y, 45, "#4ade80");
+    syncHud();
+    const t = nearestFoe(u.x, u.y);
+    if (t) {
+      run.shots.push({
+        x: u.x, y: u.y, target: t, dmg,
+        spd: run.projSpd, color: "#86efac", aoe: 0,
+        chill: u.faction === "Frost" || run.chillAll
+      });
+    }
+    return;
+  }
+  if (u.role === "Warrior" || u.role === "Tank") {
+    const reach = u.role === "Warrior" ? 115 : 90;
+    const t = nearestFoe(u.x, u.y, reach);
+    if (!t) return;
+    u.attacking = true;
+    u.attackFrame = 1;
+    u.attackEnd = ts + 250;
+    const rad = Math.round((u.role === "Warrior" ? 75 : 62) * run.aoeMult);
+    addRing(u.x, u.y, rad, u.color);
+    for (let i = run.enemies.length - 1; i >= 0; i--) {
+      const e = run.enemies[i];
+      if (Math.hypot(u.x - e.x, u.y - e.y) <= rad + e.radius) {
+        hitFoe(e, dmg, u.faction === "Frost" || run.chillAll, u.x, u.y, e.isBoss ? 2.2 : 5.2);
+      }
+    }
+    return;
+  }
+  const t = nearestFoe(u.x, u.y);
+  if (!t) return;
+  const isMage = u.role === "Mage";
+  run.shots.push({
+    x: u.x, y: u.y, target: t, dmg,
+    spd: run.projSpd * (isMage ? 0.9 : 1.25),
+    color: isMage ? "#c084fc" : "#7dd3fc",
+    aoe: isMage ? Math.round(62 * run.aoeMult) : 0,
+    chill: u.faction === "Frost" || run.chillAll
+  });
+}
+function spawnEnemyDrops(x, y, isBoss) {
+  if (!run) return;
+  const expCount = isBoss ? 4 : 1;
+  for (let i = 0; i < expCount; i++) {
+    const ox = isBoss ? (Math.random() * 28 - 14) : (Math.random() * 10 - 5);
+    const oy = isBoss ? (Math.random() * 28 - 14) : (Math.random() * 10 - 5);
+    run.drops.push({
+      x: x + ox,
+      y: y + oy,
+      type: "exp",
+      val: isBoss ? 2 : 1,
+      speed: 0
+    });
+  }
+  const equipChance = isBoss ? 0.25 : 0.05;
+  if (Math.random() < equipChance) {
+    const lockedG = GEAR_DB.filter(g => !state.ownedGear.includes(g.id) && !run.gearFound.includes(g.id));
+    if (lockedG.length > 0) {
+      const pick = lockedG[Math.floor(Math.random() * lockedG.length)];
+      run.drops.push({
+        x: x + 8,
+        y: y - 6,
+        type: "gear",
+        gearId: pick.id,
+        gearName: pick.name,
+        speed: 0
+      });
+    }
+  }
+  const extraRoll = Math.random();
+  if (isBoss || extraRoll < 0.08) {
+    run.drops.push({
+      x: x - 8,
+      y: y + 6,
+      type: "hp",
+      val: isBoss ? 25 : 12,
+      speed: 3.5
+    });
+  } else if (extraRoll < 0.10) {
+    run.drops.push({
+      x: x - 8,
+      y: y + 6,
+      type: "gift",
+      val: 1,
+      speed: 0
+    });
+  }
+}
+function resolveFinalRoomOutcome() {
+  if (!run || run.over || !run.pendingVictory) return;
+  if (run.drops.length > 0) return;
+  if (run.pendingLevelUps > 0) {
+    openNextPendingLevelUp();
+    return;
+  }
+  run.pendingVictory = false;
+  endBattle(true, false);
+}
+function onRoomCleared() {
+  if (!run || run.roomCleared) return;
+  run.roomCleared = true;
+  run.enemyShots = [];
+  run.magnetActive = true;
+  run.door.open = true;
+  const prevBest = state.bestRooms[run.stage.id] || 0;
+  if (run.room > prevBest) {
+    state.bestRooms[run.stage.id] = run.room;
+    save();
+  }
+  if (!run.stage.endless && run.room >= run.stage.maxRooms) {
+    run.pendingVictory = true;
+    resolveFinalRoomOutcome();
+    return;
+  }
+  addPopup(run.door.x, run.door.y + 42, "DOOR OPEN ↑", "#4ade80");
+}
+function applyCollectedDrop(d) {
+  if (!run) return;
+  const leader = run.squad[0];
+  if (d.type === "gear") {
+    if (!state.ownedGear.includes(d.gearId)) {
+      state.ownedGear.push(d.gearId);
+      run.gearFound.push(d.gearName);
+      save();
+    }
+    addPopup(leader.x, leader.y - 28, `🗡️ ${d.gearName}!`, "#facc15");
+  } else if (d.type === "gift") {
+    state.gifts += d.val;
+    addPopup(leader.x, leader.y - 24, "+1 Gift!", "#f472b6");
+  } else if (d.type === "hp") {
+    const before = run.hp;
+    run.hp = Math.min(run.maxHp, run.hp + d.val);
+    const healed = Math.round(run.hp - before);
+    if (healed > 0) {
+      addPopup(leader.x, leader.y - 22, `+${healed} HP`, "#4ade80");
+    }
+  } else {
+    run.exp += d.val;
+    while (run.exp >= run.needExp) {
+      run.exp -= run.needExp;
+      run.level++;
+      run.needExp = Math.floor(run.needExp * 1.38);
+      run.pendingLevelUps++;
+    }
+  }
+  syncHud();
+}
+function hitFoe(e, dmg, chill, srcX = null, srcY = null, kbForce = 4.2) {
+  if (!run || !run.enemies.includes(e) || e.hp <= 0) return;
+  e.hp -= dmg;
+  e.flash = 6;
+  e.hitSlow = Math.max(e.hitSlow || 0, 14);
+  if (chill) e.chill = 120;
+
+  if (srcX !== null && srcY !== null) {
+    const dx = e.x - srcX;
+    const dy = e.y - srcY;
+    const dist = Math.hypot(dx, dy) || 1;
+    const resist = e.isBoss ? 0.45 : 1;
+    e.kbVx += (dx / dist) * kbForce * resist;
+    e.kbVy += (dy / dist) * kbForce * resist;
+  }
+
+  addPopup(e.x, e.y - 12, `-${dmg}`, chill ? "#67e8f9" : "#ffe66d");
+  if (e.hp <= 0) {
+    const wasBoss = e.isBoss;
+    const ex = e.x, ey = e.y;
+    run.enemies = run.enemies.filter(x => x !== e);
+    run.kills++;
+    state.totalKills++;
+    run.goldEarned += wasBoss ? 25 : 2;
+    if (state.totalKills >= 100 && !state.heroes.void_chronicler) giveHero("void_chronicler", 0);
+    spawnEnemyDrops(ex, ey, wasBoss);
+    syncHud();
+    if (run.enemies.length === 0) {
+      onRoomCleared();
+    }
+  }
+}
+const CARDS = [
+  { icon: "🔥", title: "Squad DMG +1", desc: "All heroes deal +1 damage.", fn: () => run.bonusDmg += 1 },
+  { icon: "⚡", title: "Attack Speed +18%", desc: "Squad attacks 18% faster.", fn: () => run.rateMult *= 0.82 },
+  { icon: "👟", title: "Move Speed +15%", desc: "Move faster with stick/keys.", fn: () => run.speed *= 1.15 },
+  { icon: "💖", title: "Max HP +30 & Heal", desc: "+30 Max HP and heal 45 HP.", fn: () => { run.maxHp += 30; run.hp = Math.min(run.maxHp, run.hp + 45); } },
+  { icon: "🌙", title: "AOE Radius +25%", desc: "Bigger splash & cleave area.", fn: () => run.aoeMult *= 1.25 }
+];
+function openNextPendingLevelUp() {
+  if (!run || run.pendingLevelUps <= 0 || run.paused || run.over) return;
+  run.squad.forEach(u => {
+    u.attacking = false;
+    u.moving = false;
+    u.runFrame = 0;
+  });
+  run.pendingLevelUps--;
+  run.paused = true;
+  endJoy();
+  syncHud();
+  const picks = [...CARDS].sort(() => 0.5 - Math.random()).slice(0, 3);
+  document.getElementById("level-cards").innerHTML = picks.map((c, idx) => `
+    <div class="upg-choice" onclick="chooseCard(${idx})">
+      <b>${c.icon} ${c.title}</b>
+      <div style="font-size:12px; color:var(--muted); margin-top:2px;">${c.desc}</div>
+    </div>
+  `).join("");
+  window._currentPicks = picks;
+  document.getElementById("level-modal").style.display = "flex";
+}
+function chooseCard(idx) {
+  if (!run || !window._currentPicks?.[idx]) return;
+  window._currentPicks[idx].fn();
+  syncHud();
+  document.getElementById("level-modal").style.display = "none";
+  lastFrameTs = null;
+  run.paused = false;
+  if (run.pendingLevelUps > 0) {
+    openNextPendingLevelUp();
+  } else if (run.pendingVictory && run.drops.length === 0) {
+    run.pendingVictory = false;
+    endBattle(true, false);
+  }
+}
+function endBattle(won, exit) {
+  if (!run || run.over) return;
+  run.over = true;
+  run.pendingVictory = false;
+  endJoy();
+  const st = run.stage;
+  const clearedCount = run.roomCleared ? run.room : Math.max(0, run.room - 1);
+  const clearG = won ? st.gold : 0;
+  const clearT = won ? st.tickets : Math.floor(clearedCount / 10);
+  const totG = run.goldEarned + clearG;
+  state.gold += totG;
+  state.tickets += clearT;
+  state.squad.filter(Boolean).forEach(id => {
+    if (state.heroes[id]) state.heroes[id].affinity += won ? 5 : 2;
+  });
+  const extra = [];
+  if (won && st.id + 1 < STAGES.length && state.unlockedStages <= st.id + 1) {
+    state.unlockedStages = st.id + 2;
+    extra.push(`Unlocked ${STAGES[st.id + 1].name}!`);
+  }
+  if (won && st.id === 0 && !state.heroes.slime_whisperer) {
+    giveHero("slime_whisperer", 0);
+    extra.push("Secret Hero: Slime Princess!");
+  }
+  run.gearFound.forEach(name => extra.push(`Gear Drop: ${name}!`));
+  save();
+  const roomLabel = st.endless ? `Room ${run.room}` : `Room ${run.room}/${st.maxRooms}`;
+  document.getElementById("res-title").innerText = won ? "🎉 Floor Cleared!" : (exit ? "Expedition Ended" : "💀 Defeated");
+  document.getElementById("res-sub").innerText = `${st.name} • ${roomLabel} • Lv.${run.level}`;
+  document.getElementById("res-loot").innerHTML = `
+    <div>💰 +${totG} Gold • 🎟️ +${clearT} Tickets • ❤️ +${won ? 5 : 2} Affinity</div>
+    ${extra.map(x => `<div style="color:var(--gold); margin-top:4px;">${x}</div>`).join("")}
+  `;
+  document.getElementById("result-modal").style.display = "flex";
+}
+function backToGuild() {
+  document.getElementById("result-modal").style.display = "none";
+  document.getElementById("battle-screen").style.display = "none";
+  document.getElementById("guild-screen").style.display = "flex";
+  run = null;
+  renderGuild();
+}
+/* ============================================================================
+5. CANVAS RENDER & UPDATE LOOP
+   ============================================================================ */
+function resolveDirectionalImage(unit, spriteKey) {
+  const cfg = SPRITE_CONFIG[spriteKey];
+  if (!cfg) return null;
+  if (typeof cfg === "string") return getSpriteImage(cfg);
+  const dir = unit?.facing || unit?.direction || "front";
+  const frame = unit?.runFrame === 1 ? 2 : 1;
+  if (unit?.attacking) {
+    const atkKey = `${dir}Attack${unit.attackFrame === 2 ? 2 : 1}`;
+    return getSpriteImage(cfg[atkKey]) || getSpriteImage(cfg[dir]) || getSpriteImage(cfg.idle);
+  }
+  if (unit?.moving) {
+    const runKey = `${dir}Run${frame}`;
+    return getSpriteImage(cfg[runKey]) || getSpriteImage(cfg[dir]) || getSpriteImage(cfg.idle);
+  }
+  return getSpriteImage(cfg[dir]) || getSpriteImage(cfg.idle);
+}
+function drawHpBar(centerX, topY, width, height, current, max, fillColor) {
+  if (max <= 0) return;
+  const ratio = Math.max(0, Math.min(1, current / max));
+  const x = Math.max(4, Math.min(viewW - width - 4, centerX - width / 2));
+  const r = Math.min(height / 2, 4);
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x - 1, topY - 1, width + 2, height + 2, r + 1);
+  ctx.fillStyle = "rgba(10, 14, 28, 0.88)";
+  ctx.fill();
+  ctx.beginPath();
+  ctx.roundRect(x, topY, width, height, r);
+  ctx.clip();
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(x, topY, width * ratio, height);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+  ctx.fillRect(x, topY, width * ratio, Math.max(1, height * 0.35));
+  const segments = Math.max(2, Math.min(10, Math.round(max / (max > 120 ? 35 : max > 40 ? 15 : 5))));
+  const stepW = width / segments;
+  ctx.strokeStyle = "rgba(10, 14, 28, 0.78)";
+  ctx.lineWidth = 1.2;
+  for (let i = 1; i < segments; i++) {
+    const sx = x + stepW * i;
+    ctx.beginPath();
+    ctx.moveTo(sx, topY);
+    ctx.lineTo(sx, topY + height);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.save();
+  ctx.beginPath();
+  ctx.roundRect(x - 1, topY - 1, width + 2, height + 2, r + 1);
+  ctx.strokeStyle = "rgba(248, 250, 252, 0.42)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+}
+function drawLagHpBar(centerX, topY, width, height, hp, displayHp, maxHp, color) {
+  drawHpBar(centerX, topY, width, height, displayHp, maxHp, "#ffffff");
+  const barX = centerX - width / 2;
+  ctx.fillStyle = color;
+  ctx.fillRect(barX, topY, width * Math.max(0, Math.min(1, hp / maxHp)), height);
+}
+function drawRoomDoor(door, ts) {
+  if (!door) return;
+  const targetAnim = door.open ? 1 : 0;
+  door.openAnim += (targetAnim - door.openAnim) * 0.14;
+  const { x, y, w, h, openAnim } = door;
+  const left = x - w / 2;
+  const top = y - h / 2;
+  ctx.save();
+  if (openAnim > 0.05) {
+    const pulse = 0.65 + 0.35 * Math.sin(ts / 220);
+    const grad = ctx.createRadialGradient(x, y + 6, 4, x, y + 6, w * 0.85);
+    grad.addColorStop(0, `rgba(74, 222, 128, ${0.42 * openAnim * pulse})`);
+    grad.addColorStop(1, "rgba(74, 222, 128, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y + 6, w * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, [14, 14, 4, 4]);
+  ctx.fillStyle = door.open ? "#0f2922" : "#111526";
+  ctx.fill();
+  const halfW = w / 2;
+  const slide = halfW * 0.82 * openAnim;
+  ctx.fillStyle = door.open ? "#334155" : "#475569";
+  ctx.fillRect(left + 2, top + 2, Math.max(2, halfW - 2 - slide), h - 4);
+  ctx.fillRect(x + slide, top + 2, Math.max(2, halfW - 2 - slide), h - 4);
+  ctx.beginPath();
+  ctx.roundRect(left, top, w, h, [14, 14, 4, 4]);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = door.open ? "#4ade80" : "#64748b";
+  ctx.stroke();
+  ctx.font = "bold 10px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = door.open ? "#86efac" : "#94a3b8";
+  ctx.fillText(door.open ? "▲ NEXT" : "LOCKED", x, y + 1);
+  ctx.restore();
+}
+function drawCharacter(x, y, radius, color, emoji, spriteKey, flash, unit = null) {
+  ctx.save();
+  ctx.fillStyle = "rgba(0,0,0,0.35)";
+  ctx.beginPath();
+  ctx.ellipse(x, y + radius * 0.85, radius * 0.85, radius * 0.35, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const img = resolveDirectionalImage(unit, spriteKey);
+  if (img) {
+    const TARGET_HEIGHT = 120;
+    const scale = TARGET_HEIGHT / img.height;
+    const w = img.width * scale;
+    const h = img.height * scale;
+    ctx.translate(x, y);
+    const isMoving = Boolean(unit?.moving);
+    const phase = performance.now() * 0.0015 + (unit?.delay || 0) * 0.08;
+    let scaleX = 1;
+    let scaleY = 1;
+    let animOffsetY = 0;
+    if (isMoving) {
+      const strideWave = Math.sin(phase * 3.2);
+      scaleX = 1 + strideWave * 0.02;
+      scaleY = 1 - strideWave * 0.02;
+      animOffsetY = -Math.abs(Math.cos(phase * 3.2)) * 2;
+    } else {
+      const breath = Math.sin(phase);
+      scaleX = 1 + breath * 0.01;
+      scaleY = 1 - breath * 0.02;
+      animOffsetY = -breath * 0.4;
+    }
+    ctx.translate(0, animOffsetY);
+    ctx.scale(scaleX, scaleY);
+    ctx.drawImage(img, -w / 2, -h * 0.68, w, h);
+  } else {
+    ctx.fillStyle = flash > 0 ? "#ffffff" : color;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#0f172a";
+    ctx.stroke();
+    ctx.font = `${Math.round(radius * 1.15)}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(emoji, x, y + 1);
+  }
+  ctx.restore();
+}
+function loop(ts) {
+  if (lastFrameTs === null) lastFrameTs = ts;
+  const rawDt = (ts - lastFrameTs) / (1000 / 60);
+  lastFrameTs = ts;
+  const dt = Math.min(Math.max(rawDt, 0.25), 3);
+
+  if (run && !run.paused && !run.over) {
+    if (!run.lastRegen) run.lastRegen = ts;
+    run.displayHp += (run.hp - run.displayHp) * 0.04;
+    if (run.regen > 0 && ts - run.lastRegen > 1000) {
+      run.hp = Math.min(run.maxHp, run.hp + run.regen);
+      run.lastRegen = ts;
+      syncHud();
+    }
+
+    // Input (Joystick + Keyboard)
+    let mx = joy.dx;
+    let my = joy.dy;
+    if (keys["arrowleft"] || keys["a"]) mx -= 1;
+    if (keys["arrowright"] || keys["d"]) mx += 1;
+    if (keys["arrowup"] || keys["w"]) my -= 1;
+    if (keys["arrowdown"] || keys["s"]) my += 1;
+    const mLen = Math.hypot(mx, my);
+    if (mLen > 1) { mx /= mLen; my /= mLen; }
+
+    const leader = run.squad[0];
+    const leaderMoving = Math.abs(mx) > 0.05 || Math.abs(my) > 0.05;
+    leader.moving = leaderMoving;
+    if (leaderMoving) {
+      leader.direction = Math.abs(my) > Math.abs(mx)
+        ? (my < 0 ? "back" : "front")
+        : (mx < 0 ? "left" : "right");
+      leader.facing = leader.direction;
+      leader.runFrame = Math.floor(ts / 200) % 2;
+    } else {
+      leader.runFrame = 0;
+    }
+
+    leader.x = Math.max(leader.radius + 14, Math.min(run.worldW - leader.radius - 14, leader.x + mx * run.speed * dt));
+    leader.y = Math.max(leader.radius + 72, Math.min(run.worldH - leader.radius - 18, leader.y + my * run.speed * dt));
+
+    const maxCamY = Math.max(0, run.worldH - viewH);
+    const targetCamY = Math.max(0, Math.min(maxCamY, leader.y - viewH * 0.56));
+    run.camY += (targetCamY - run.camY) * Math.min(1, 0.16 * dt);
+
+    run.trail.push({ x: leader.x, y: leader.y });
+    if (run.trail.length > 90) run.trail.shift();
+
+    run.squad.forEach((u, idx) => {
+      if (u.attacking) {
+        const remain = u.attackEnd - ts;
+        if (remain <= 0) {
+          u.attacking = false;
+        } else {
+          u.attackFrame = remain > 125 ? 1 : 2;
+        }
+      }
+      if (idx > 0) {
+        const pt = run.trail[Math.max(0, run.trail.length - 1 - u.delay)] || { x: leader.x, y: leader.y + 24 };
+        const dx = pt.x - u.x;
+        const dy = pt.y - u.y;
+        const dist = Math.hypot(dx, dy);
+        u.moving = dist > 1.5;
+        if (u.moving) {
+          u.direction = Math.abs(dy) > Math.abs(dx)
+            ? (dy < 0 ? "back" : "front")
+            : (dx < 0 ? "left" : "right");
+          u.facing = u.direction;
+          u.runFrame = Math.floor(ts / 200) % 2;
+        } else {
+          u.runFrame = 0;
+        }
+        u.x += dx * Math.min(1, 0.24 * dt);
+        u.y += dy * Math.min(1, 0.24 * dt);
+      }
+      if (run.enemies.length > 0 && ts - u.lastAtk > u.rate * run.rateMult) {
+        unitAttack(u, ts);
+        u.lastAtk = ts;
+      }
+    });
+
+    // Drops
+    if (run.drops.length > 0) {
+      for (let i = run.drops.length - 1; i >= 0; i--) {
+        const d = run.drops[i];
+        const shouldPull = d.type === "hp" || run.magnetActive;
+        if (!shouldPull) continue;
+        d.speed = Math.min(18, (d.speed || 3.5) + 0.8 * dt);
+        const dx = leader.x - d.x;
+        const dy = leader.y - d.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        if (dist <= d.speed * dt + 14) {
+          run.drops.splice(i, 1);
+          applyCollectedDrop(d);
+        } else {
+          d.x += (dx / dist) * d.speed * dt;
+          d.y += (dy / dist) * d.speed * dt;
+        }
+      }
+      if (run.drops.length === 0) {
+        if (run.pendingVictory) {
+          resolveFinalRoomOutcome();
+        } else if (run.magnetActive && run.pendingLevelUps > 0) {
+          openNextPendingLevelUp();
+        }
+      }
+    }
+
+    // Room exit door
+    if (run && !run.over && !run.paused && run.door && run.door.open && run.drops.length === 0) {
+      const inDoorX = Math.abs(leader.x - run.door.x) <= run.door.w * 0.48;
+      const inDoorY = leader.y - leader.radius <= run.door.y + run.door.h * 0.68;
+      if (inDoorX && inDoorY) {
+        startRoom(run.room + 1);
+      }
+    }
+
+    // Foes
+    if (run && !run.over) {
+      if (run.invulnTimer > 0) {
+        run.invulnTimer = Math.max(0, run.invulnTimer - dt);
+      }
+      const leaderHitR = leader.radius * 0.72;
+
+      for (let i = run.enemies.length - 1; i >= 0; i--) {
+        const e = run.enemies[i];
+
+        // Enemy separation
+        for (let j = i + 1; j < run.enemies.length; j++) {
+          const other = run.enemies[j];
+          const sx = e.x - other.x;
+          const sy = e.y - other.y;
+          const dist = Math.hypot(sx, sy) || 1;
+          const minDist = e.radius + other.radius;
+          if (dist < minDist) {
+            const push = (minDist - dist) * 0.08;
+            const nx = sx / dist;
+            const ny = sy / dist;
+            e.x += nx * push;
+            e.y += ny * push;
+            other.x -= nx * push;
+            other.y -= ny * push;
+          }
+        }
+
+        const dx = leader.x - e.x;
+        const dy = leader.y - e.y;
+        const d = Math.hypot(dx, dy) || 1;
+        if (e.chill > 0) e.chill = Math.max(0, e.chill - dt);
+        if (e.hitSlow > 0) e.hitSlow = Math.max(0, e.hitSlow - dt);
+        if (e.flash > 0) e.flash = Math.max(0, e.flash - dt);
+        e.displayHp += (e.hp - e.displayHp) * 0.04;
+
+        const slowMult = e.hitSlow > 0 ? 0.55 : (e.chill > 0 ? 0.65 : 1);
+        const spd = e.speed * slowMult;
+
+        if (e.kind === "swarmer") {
+          e.jumpTimer -= dt;
+          if (!e.jumping) {
+            if (e.jumpTimer <= 0) {
+              e.jumping = true;
+              e.jumpTimer = 10;
+            }
+          } else {
+            e.x += (dx / d) * 12 * slowMult * dt;
+            e.y += (dy / d) * 12 * slowMult * dt;
+            if (e.jumpTimer <= 0) {
+              e.jumping = false;
+              e.jumpTimer = 50;
+            }
+          }
+        } else if (e.kind !== "burst" && e.kind !== "sniper") {
+          e.x += (dx / d) * spd * dt;
+          e.y += (dy / d) * spd * dt;
+        }
+
+        // Knockback
+        e.x += (e.kbVx || 0) * dt;
+        e.y += (e.kbVy || 0) * dt;
+        const damp = Math.pow(0.76, dt);
+        e.kbVx = (e.kbVx || 0) * damp;
+        e.kbVy = (e.kbVy || 0) * damp;
+
+        e.x = Math.max(e.radius + 14, Math.min(run.worldW - e.radius - 14, e.x));
+        e.y = Math.max(e.radius + 76, Math.min(run.worldH - e.radius - 18, e.y));
+
+        // Contact damage
+        const eHitR = e.radius * 0.85;
+        if (d < leaderHitR + eHitR && run.invulnTimer <= 0) {
+          const roomDamageScale = 1 + (run.room - 1) * 0.03;
+          const damage = Math.round((e.isBoss ? 12 : 4) * roomDamageScale);
+          run.invulnTimer = 30;
+          run.hp -= damage;
+          addPopup(leader.x, leader.y - 22, `-${damage}`, "#fb7185");
+          syncHud();
+          if (run.hp <= 0) { endBattle(false, false); break; }
+        }
+
+        // Burst Shooter
+        if (e.kind === "burst" && d <= 500) {
+          if (e.burstLeft > 0) {
+            e.burstGap -= dt;
+            if (e.burstGap <= 0) {
+              const baseAng = Math.atan2(dy, dx);
+              const spread = e.burstLeft === 3 ? -0.11 : (e.burstLeft === 2 ? 0 : 0.11);
+              const ang = baseAng + spread;
+              const pSpd = 3.9;
+              run.enemyShots.push({
+                x: e.x,
+                y: e.y,
+                vx: Math.cos(ang) * pSpd,
+                vy: Math.sin(ang) * pSpd,
+                r: 5.5,
+                dmg: Math.max(4, Math.round(run.stage.eHp * 1.4)),
+                color: "#fb923c"
+              });
+              e.burstLeft--;
+              e.burstGap = 10;
+            }
+          } else {
+            e.atkTimer -= dt;
+            if (e.atkTimer <= 0) {
+              e.burstLeft = 3;
+              e.burstGap = 0;
+              e.atkTimer = 125;
+            }
+          }
+        }
+
+        // Laser Sniper (Stage 2+)
+        if (e.kind === "sniper" && d <= 700) {
+          if (e.laserState === "tracking") {
+            e.aimAngle = Math.atan2(dy, dx);
+            e.laserTimer -= dt;
+            if (e.laserTimer <= 0) {
+              e.laserState = "locked";
+              e.laserTimer = 30;
+            }
+          } else if (e.laserState === "locked") {
+            e.laserTimer -= dt;
+            if (e.laserTimer <= 0) {
+              e.laserState = "firing";
+              e.laserTimer = 14;
+              e.laserHit = false;
+            }
+          } else if (e.laserState === "firing") {
+            e.laserTimer -= dt;
+            if (!e.laserHit && run.invulnTimer <= 0) {
+              const lx = Math.cos(e.aimAngle);
+              const ly = Math.sin(e.aimAngle);
+              const vx = leader.x - e.x;
+              const vy = leader.y - e.y;
+              const proj = vx * lx + vy * ly;
+              if (proj > 0) {
+                const perpDist = Math.abs(vx * ly - vy * lx);
+                if (perpDist <= leaderHitR + 4) {
+                  e.laserHit = true;
+                  run.invulnTimer = 24;
+                  run.hp -= Math.max(8, Math.round(run.stage.eHp * 2.4));
+                  addPopup(leader.x, leader.y - 24, "LASER HIT!", "#fb7185");
+                  syncHud();
+                  if (run.hp <= 0) { endBattle(false, false); break; }
+                }
+              }
+            }
+            if (e.laserTimer <= 0) {
+              e.laserState = "tracking";
+              e.laserTimer = 135;
+            }
+          }
+        }
+      }
+    }
+
+    // Player Shots
+    if (run && !run.over) {
+      for (let i = run.shots.length - 1; i >= 0; i--) {
+        const s = run.shots[i];
+        if (!run.enemies.includes(s.target) || s.target.hp <= 0) {
+          run.shots.splice(i, 1);
+          continue;
+        }
+        const dx = s.target.x - s.x;
+        const dy = s.target.y - s.y;
+        const d = Math.hypot(dx, dy) || 1;
+        s.x += (dx / d) * s.spd * dt;
+        s.y += (dy / d) * s.spd * dt;
+        if (d < s.target.radius + 6) {
+          const hx = s.target.x, hy = s.target.y;
+          run.shots.splice(i, 1);
+          if (s.aoe > 0) {
+            addRing(hx, hy, s.aoe, s.color);
+            for (let j = run.enemies.length - 1; j >= 0; j--) {
+              const foe = run.enemies[j];
+              if (Math.hypot(hx - foe.x, hy - foe.y) <= s.aoe + foe.radius) {
+                hitFoe(foe, s.dmg, s.chill, hx, hy, foe.isBoss ? 1.8 : 4.2);
+              }
+            }
+          } else {
+            hitFoe(s.target, s.dmg, s.chill, s.x, s.y, s.target.isBoss ? 2.0 : 4.8);
+          }
+          if (!run || run.over) break;
+        }
+      }
+    }
+
+    // Enemy Shots
+    if (run && !run.over && run.enemyShots.length > 0) {
+      const leaderHitR = leader.radius * 0.72;
+      for (let i = run.enemyShots.length - 1; i >= 0; i--) {
+        const es = run.enemyShots[i];
+        es.x += es.vx * dt;
+        es.y += es.vy * dt;
+        const outOfBounds =
+          es.x < 10 || es.x > run.worldW - 10 ||
+          es.y < 72 || es.y > run.worldH - 14;
+        if (outOfBounds) {
+          run.enemyShots.splice(i, 1);
+          continue;
+        }
+        const hitDist = Math.hypot(leader.x - es.x, leader.y - es.y);
+        if (hitDist <= leaderHitR + es.r) {
+          run.enemyShots.splice(i, 1);
+          if (run.invulnTimer <= 0) {
+            run.invulnTimer = 18;
+            run.hp -= es.dmg;
+            addPopup(leader.x, leader.y - 20, `-${es.dmg}`, "#fb923c");
+            syncHud();
+            if (run.hp <= 0) { endBattle(false, false); break; }
+          }
+        }
+      }
+    }
+
+    // Render
+    if (run) {
+      ctx.fillStyle = "#0e1222";
+      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.save();
+      ctx.translate(0, -run.camY);
+
+      ctx.fillStyle = run.stage.ground;
+      ctx.fillRect(0, 0, run.worldW, run.worldH);
+
+      ctx.strokeStyle = run.stage.tile;
+      ctx.lineWidth = 1;
+      const step = 48;
+      for (let gx = 0; gx <= run.worldW; gx += step) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, run.worldH); ctx.stroke();
+      }
+      for (let gy = 0; gy <= run.worldH; gy += step) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(run.worldW, gy); ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 68, run.worldW - 10, run.worldH - 76);
+      ctx.restore();
+
+      drawRoomDoor(run.door, ts);
+
+      for (let i = run.fx.length - 1; i >= 0; i--) {
+        const f = run.fx[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, f.life / 14);
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        f.life -= dt;
+        if (f.life <= 0) run.fx.splice(i, 1);
+      }
+
+      ctx.font = "16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      run.drops.forEach(d => {
+        const seeking = d.type === "hp" || run.magnetActive;
+        const bob = seeking ? 0 : Math.sin(ts / 180 + d.x) * 2.5;
+        const icon = d.type === "gear" ? "🗡️" : (d.type === "gift" ? "🎁" : (d.type === "hp" ? "❤️" : "💎"));
+        ctx.fillText(icon, d.x, d.y + bob);
+      });
+
+      run.enemies.forEach(e => {
+        drawCharacter(e.x, e.y, e.radius, e.chill > 0 ? "#38bdf8" : "#f43f5e", e.emoji, e.spriteKey, e.flash, null);
+      });
+
+      run.enemies.forEach(e => {
+        if (e.kind === "burst") {
+          ctx.save();
+          ctx.strokeStyle = e.burstLeft > 0 ? "#facc15" : "rgba(251, 146, 60, 0.65)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (e.kind === "sniper" && e.laserState !== "idle") {
+          const dx = Math.cos(e.aimAngle);
+          const dy = Math.sin(e.aimAngle);
+          const maxX = dx > 0.0001 ? (run.worldW - 10 - e.x) / dx : (dx < -0.0001 ? (10 - e.x) / dx : Infinity);
+          const maxY = dy > 0.0001 ? (run.worldH - 14 - e.y) / dy : (dy < -0.0001 ? (72 - e.y) / dy : Infinity);
+          const dist = Math.max(0, Math.min(1400, maxX, maxY));
+          const endX = e.x + dx * dist;
+          const endY = e.y + dy * dist;
+
+          ctx.save();
+          if (e.laserState === "firing") {
+            ctx.strokeStyle = "rgba(244, 63, 94, 0.45)";
+            ctx.lineWidth = 10;
+            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(endX, endY); ctx.stroke();
+
+            ctx.strokeStyle = "#fff1f2";
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(endX, endY); ctx.stroke();
+          } else {
+            ctx.strokeStyle = e.laserState === "locked"
+              ? "rgba(239, 68, 68, 0.9)"
+              : "rgba(248, 113, 113, 0.42)";
+            ctx.lineWidth = e.laserState === "locked" ? 2.6 : 1.6;
+            if (e.laserState === "tracking") ctx.setLineDash([7, 6]);
+            ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(endX, endY); ctx.stroke();
+          }
+          ctx.restore();
+        }
+      });
+
+      run.squad.forEach(u => {
+        drawCharacter(u.x, u.y, u.radius, u.color, u.emoji, u.id, u.flash, u);
+      });
+
+      const hpLeader = run.squad[0];
+      if (hpLeader) {
+        const leaderTop = hpLeader.id === "knight_girl"
+          ? hpLeader.y - 92
+          : hpLeader.y - hpLeader.radius - 14;
+        drawLagHpBar(hpLeader.x, leaderTop, 46, 6, run.hp, run.displayHp, run.maxHp, "#4ade80");
+      }
+
+      run.enemies.forEach(e => {
+        const width = e.isBoss ? 90 : 48;
+        const height = e.isBoss ? 8 : 5;
+        const yOffset = e.isBoss ? 18 : 11;
+        drawLagHpBar(e.x, e.y - e.radius - yOffset, width, height, e.hp, e.displayHp, e.maxHp, e.isBoss ? "#fb7185" : "#f43f5e");
+      });
+
+      run.shots.forEach(s => {
+        ctx.fillStyle = s.color;
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.aoe > 0 ? 6 : 4.5, 0, Math.PI * 2); ctx.fill();
+      });
+
+      run.enemyShots.forEach(es => {
+        ctx.save();
+        ctx.fillStyle = es.color;
+        ctx.beginPath(); ctx.arc(es.x, es.y, es.r, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = "#fff7ed";
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      for (let i = run.popups.length - 1; i >= 0; i--) {
+        const p = run.popups[i];
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 20));
+        ctx.font = "bold 13px sans-serif";
+        ctx.fillStyle = p.color;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+        p.y -= 0.8 * dt;
+        p.life -= dt;
+        if (p.life <= 0) run.popups.splice(i, 1);
+      }
+
+      ctx.restore();
+    }
+  }
+  requestAnimationFrame(loop);
+}
+load();
+preloadSprites();
+renderGuild();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
