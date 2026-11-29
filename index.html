@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Chibi Guild Survivors — Mobile Visual Build</title>
+<title>Chibi Guild Survivors — Rebalanced Build</title>
 <style>
   :root {
     --bg: #121524;
@@ -720,7 +720,7 @@ const FACTIONS = {
   Frost:  { name: "Frost ❄️",  perk: "Chills foes" }
 };
 const HERO_DB = [
-  { id: "knight_girl",     name: "Knight Girl",     emoji: "👧", alt: "👸", role: "Tank",    faction: "Forest", rarity: "Common",    cost: 25,  dmg: 2, rate: 780,  color: "#ff85b3", quote: "Shields up! I've got the front!", story: "Bright-eyed guardian from Green Plains." },
+  { id: "knight_girl",     name: "Knight Girl",     emoji: "👧", alt: "👸", role: "Tank",    faction: "Forest", rarity: "Common",    cost: 25,  dmg: 2, rate: 680, color: "#ff85b3", quote: "Shields up! I've got the front!", story: "Bright-eyed guardian from Green Plains." },
   { id: "elf_archer",      name: "Elf Archer",      emoji: "🏹", alt: "🧝‍♀️", role: "Archer",  faction: "Forest", rarity: "Common",    cost: 30,  dmg: 2, rate: 540,  color: "#4ade80", quote: "Swift arrows from the deep woods.", story: "Agile ranger who spots foes from afar." },
   { id: "swordsman",       name: "Swordsman",       emoji: "🗡️", alt: "⚔️", role: "Warrior", faction: "Sky",    rarity: "Common",    cost: 30,  dmg: 3, rate: 640,  color: "#fb923c", quote: "Cutting through the storm!", story: "Sky-fleet duelist with a heavy blade." },
   { id: "shrine_maiden",   name: "Shrine Maiden",   emoji: "⛩️", alt: "🌸", role: "Support", faction: "Forest", rarity: "Rare",      cost: 45,  dmg: 1, rate: 1050, color: "#f9a8d4", quote: "Gentle blessings for every ally.", story: "Heals the party with shrine charms." },
@@ -748,10 +748,10 @@ const GEAR_DB = [
 ];
 const STAGES = [
   { id: 0, name: "Green Plains",  ground: "#1d352e", tile: "#244239", bossName: "Giant Slime",    bossEmoji: "🟢", enemyEmoji: "👾", enemySprite: "enemy_slime", bossSprite: "boss_slime",  maxRooms: 50, eHp: 4,  bHp: 48,  gold: 35,  tickets: 2, endless: false },
-  { id: 1, name: "Moon Forest",   ground: "#1a283d", tile: "#22344f", bossName: "Ancient Treant", bossEmoji: "🌳", enemyEmoji: "🍄", enemySprite: "enemy_shroom",bossSprite: "boss_treant", maxRooms: 50, eHp: 7,  bHp: 95,  gold: 65,  tickets: 3, endless: false },
-  { id: 2, name: "Frozen Peaks",  ground: "#1b2e42", tile: "#253e59", bossName: "Ice Dragon",     bossEmoji: "🐉", enemyEmoji: "⛄", enemySprite: "enemy_snow",  bossSprite: "boss_dragon", maxRooms: 50, eHp: 12, bHp: 170, gold: 110, tickets: 5, endless: false },
-  { id: 3, name: "Demon Citadel", ground: "#331724", tile: "#421e2f", bossName: "Demon Queen",    bossEmoji: "👿", enemyEmoji: "🦇", enemySprite: "enemy_bat",   bossSprite: "boss_queen",  maxRooms: 50, eHp: 18, bHp: 280, gold: 180, tickets: 8, endless: false },
-  { id: 4, name: "Endless Mode",  ground: "#181429", tile: "#221c38", bossName: "Abyss Titan",    bossEmoji: "💀", enemyEmoji: "👻", enemySprite: "enemy_ghost", bossSprite: "boss_titan",  maxRooms: 999999, eHp: 6, bHp: 120, gold: 50, tickets: 3, endless: true }
+  { id: 1, name: "Moon Forest",   ground: "#1a283d", tile: "#22344f", bossName: "Ancient Treant", bossEmoji: "🌳", enemyEmoji: "🍄", enemySprite: "enemy_shroom",bossSprite: "boss_treant", maxRooms: 50, eHp: 9,  bHp: 130, gold: 65,  tickets: 3, endless: false },
+  { id: 2, name: "Frozen Peaks",  ground: "#1b2e42", tile: "#253e59", bossName: "Ice Dragon",     bossEmoji: "🐉", enemyEmoji: "⛄", enemySprite: "enemy_snow",  bossSprite: "boss_dragon", maxRooms: 50, eHp: 20, bHp: 380, gold: 110, tickets: 5, endless: false },
+  { id: 3, name: "Demon Citadel", ground: "#331724", tile: "#421e2f", bossName: "Demon Queen",    bossEmoji: "👿", enemyEmoji: "🦇", enemySprite: "enemy_bat",   bossSprite: "boss_queen",  maxRooms: 50, eHp: 42, bHp: 850, gold: 180, tickets: 8, endless: false },
+  { id: 4, name: "Endless Mode",  ground: "#181429", tile: "#221c38", bossName: "Abyss Titan",    bossEmoji: "💀", enemyEmoji: "👻", enemySprite: "enemy_ghost", bossSprite: "boss_titan",  maxRooms: 999999, eHp: 8, bHp: 150, gold: 50, tickets: 3, endless: true }
 ];
 /* ============================================================================
 3. SAVE & GUILD SYSTEMS
@@ -824,10 +824,10 @@ function portraitHtml(id, fallbackEmoji = "❓") {
 function heroStats(id) {
   const h = HERO_DB.find(x => x.id === id);
   const p = state.heroes[id] || { level: 1, stars: 1, affinity: 0 };
-  const mult = 1 + (p.level - 1) * 0.22 + (p.stars - 1) * 0.35 + Math.floor(p.affinity / 20) * 0.1;
+  const mult = 1 + (p.level - 1) * 0.12 + (p.stars - 1) * 0.2 + Math.floor(p.affinity / 20) * 0.1;
   return {
     dmg: Math.max(1, Math.round(h.dmg * mult)),
-    rate: Math.max(180, Math.round(h.rate / (1 + (p.level - 1) * 0.04)))
+    rate: Math.max(220, Math.round(h.rate / (1 + (p.level - 1) * 0.03)))
   };
 }
 function getGearTotals() {
@@ -1005,8 +1005,8 @@ function renderGuild() {
     const p = state.heroes[id];
     if (!h || !p) return "";
     const st = heroStats(id);
-    const lvCost = p.level * 20;
-    const shCost = p.stars * 10;
+    const lvCost = p.level * 25;
+    const shCost = p.stars * 12;
     return `
       <div class="list-item r-${h.rarity}" style="flex-direction:column; align-items:stretch;">
         <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1152,7 +1152,7 @@ function doGacha(n) {
 }
 function lvlUpHero(id) {
   const p = state.heroes[id];
-  const cost = p.level * 20;
+  const cost = p.level * 25;
   if (!p || state.gold < cost) return;
   state.gold -= cost;
   p.level++;
@@ -1161,7 +1161,7 @@ function lvlUpHero(id) {
 }
 function starUpHero(id) {
   const p = state.heroes[id];
-  const cost = p.stars * 10;
+  const cost = p.stars * 12;
   if (!p || p.shards < cost || p.stars >= 5) return;
   p.shards -= cost;
   p.stars++;
@@ -1380,12 +1380,16 @@ function startBattle() {
     maxHp,
     level: 1,
     exp: 0,
-    needExp: 4,
+    needExp: 5,
     pendingLevelUps: 0,
     kills: 0,
     goldEarned: 0,
     gearFound: [],
     bonusDmg: 0,
+    dmgMult: 1,
+    critChance: 0,
+    lifesteal: 0,
+    armor: 0,
     rateMult: 1,
     enemies: [],
     shots: [],
@@ -1433,8 +1437,9 @@ function startRoom(roomNum) {
   });
   run.camY = Math.max(0, Math.min(run.worldH - viewH, startY - viewH * 0.65));
 
-  const roomScale = 1 + (roomNum - 1) * 0.085;
-  const speedScale = 1 + Math.min(0.65, (roomNum - 1) * 0.012);
+  let roomScale = Math.pow(1.022, roomNum - 1);
+  if (st.endless && roomNum > 50) roomScale *= Math.pow(1.02, roomNum - 50);
+  const speedScale = 1 + Math.min(0.75, (roomNum - 1) * 0.012);
   const isFinalBoss = !st.endless && roomNum === st.maxRooms;
   const isMiniBoss = roomNum % 10 === 0 && !isFinalBoss;
 
@@ -1453,7 +1458,7 @@ function startRoom(roomNum) {
       spawnRoomEnemy(false, roomScale, speedScale, ex, 370);
     }
   } else {
-    const count = Math.min(22, 6 + Math.floor((roomNum - 1) / 3));
+    const count = Math.min(24, 6 + Math.floor((roomNum - 1) / 2.5));
     for (let i = 0; i < count; i++) {
       let ex = run.worldW / 2;
       let ey = 260;
@@ -1476,6 +1481,16 @@ function startRoom(roomNum) {
 
   // Layer Stage 1 archetypes (Chaser, Swarmer, Burst Shooter) and unlock Sniper on Stage 2+
   if (!isFinalBoss && !isMiniBoss && run.enemies.length > 0) {
+    // Elite modifiers from room 25+: gold-ringed, faster, tougher
+    run.enemies.forEach(e => {
+      if (roomNum >= 25 && !e.isBoss && Math.random() < Math.min(0.35, 0.12 + (roomNum - 25) * 0.004)) {
+        e.elite = true;
+        e.speed *= 1.35;
+        e.maxHp = Math.round(e.maxHp * 1.6);
+        e.hp = e.maxHp;
+        e.displayHp = e.maxHp;
+      }
+    });
     const isStageOne = st.id === 0;
     const burstCount = isStageOne
       ? (roomNum < 3 ? 0 : (roomNum < 12 ? 1 : 2))
@@ -1529,7 +1544,13 @@ function spawnRoomEnemy(isBoss, hpScale, speedScale, x, y, radiusMult = 1, kind 
     ? st.bossEmoji
     : (isBurst ? "🔮" : (isSniper ? "🎯" : (isSwarmer ? "🐸" : st.enemyEmoji)));
 
-  const maxHp = Math.max(2, Math.round((isBoss ? st.bHp : st.eHp) * hpScale * hpMult));
+  // Power-relative HP: trash always takes ~2-6 hits regardless of account strength;
+  // bosses scale with your squad's real DPS. Floor values keep weak accounts on the
+  // original tuning. Difficulty comes from pressure (count/speed/elites), not sponges.
+  // Fixed enemy HP: stage tier + floor ramp decide difficulty. Upgrades never
+  // change it — getting stronger beats the wall; it doesn't move the wall.
+  const baseHp = isBoss ? st.bHp : st.eHp;
+  const maxHp = Math.max(2, Math.round(baseHp * hpScale * hpMult));
   run.enemies.push({
     x,
     y,
@@ -1585,14 +1606,25 @@ function nearestFoe(x, y, maxD = Infinity) {
   }
   return best;
 }
+function enemyHpScale() {
+  if (!run) return 1;
+  let s = Math.pow(1.022, run.room - 1);
+  if (run.stage.endless && run.room > 50) s *= Math.pow(1.02, run.room - 50);
+  return s;
+}
 function unitAttack(u, ts) {
   if (!run || run.enemies.length === 0) return;
-  const dmg = u.dmg + run.bonusDmg;
+  const baseDmg = (u.dmg + run.bonusDmg) * run.dmgMult;
+  const isCrit = Math.random() < run.critChance;
+  const dmg = Math.max(1, Math.round(isCrit ? baseDmg * 2 : baseDmg));
   if (u.role === "Support") {
-    run.hp = Math.min(run.maxHp, run.hp + 5);
-    addPopup(u.x, u.y - 18, "+5 HP", "#4ade80");
-    addRing(u.x, u.y, 45, "#4ade80");
-    syncHud();
+    if (!run.lastSupportHeal || ts - run.lastSupportHeal >= 400) {
+      run.lastSupportHeal = ts;
+      run.hp = Math.min(run.maxHp, run.hp + 5);
+      addPopup(u.x, u.y - 18, "+5 HP", "#4ade80");
+      addRing(u.x, u.y, 45, "#4ade80");
+      syncHud();
+    }
     const t = nearestFoe(u.x, u.y);
     if (t) {
       run.shots.push({
@@ -1732,7 +1764,7 @@ function applyCollectedDrop(d) {
     while (run.exp >= run.needExp) {
       run.exp -= run.needExp;
       run.level++;
-      run.needExp = Math.floor(run.needExp * 1.38);
+      run.needExp = Math.floor(run.needExp * 1.25);
       run.pendingLevelUps++;
     }
   }
@@ -1761,7 +1793,11 @@ function hitFoe(e, dmg, chill, srcX = null, srcY = null, kbForce = 4.2) {
     run.enemies = run.enemies.filter(x => x !== e);
     run.kills++;
     state.totalKills++;
-    run.goldEarned += wasBoss ? 25 : 2;
+    const stageGold = [2, 3, 5, 8, 4][run.stage.id] ?? 2;
+    run.goldEarned += wasBoss
+      ? (run.stage.endless ? Math.round(40 * (1 + run.room / 40)) : 25 + run.stage.id * 15)
+      : Math.round(stageGold * (run.stage.endless ? 1 + run.room / 40 : 1));
+    if (run.lifesteal > 0) run.hp = Math.min(run.maxHp, run.hp + run.lifesteal);
     if (state.totalKills >= 100 && !state.heroes.void_chronicler) giveHero("void_chronicler", 0);
     spawnEnemyDrops(ex, ey, wasBoss);
     syncHud();
@@ -1772,10 +1808,15 @@ function hitFoe(e, dmg, chill, srcX = null, srcY = null, kbForce = 4.2) {
 }
 const CARDS = [
   { icon: "🔥", title: "Squad DMG +1", desc: "All heroes deal +1 damage.", fn: () => run.bonusDmg += 1 },
-  { icon: "⚡", title: "Attack Speed +18%", desc: "Squad attacks 18% faster.", fn: () => run.rateMult *= 0.82 },
-  { icon: "👟", title: "Move Speed +15%", desc: "Move faster with stick/keys.", fn: () => run.speed *= 1.15 },
-  { icon: "💖", title: "Max HP +30 & Heal", desc: "+30 Max HP and heal 45 HP.", fn: () => { run.maxHp += 30; run.hp = Math.min(run.maxHp, run.hp + 45); } },
-  { icon: "🌙", title: "AOE Radius +25%", desc: "Bigger splash & cleave area.", fn: () => run.aoeMult *= 1.25 }
+  { icon: "⚔️", title: "Squad DMG +15%", desc: "All heroes deal 15% more damage (max +120%).", fn: () => run.dmgMult = Math.min(2.2, run.dmgMult * 1.15) },
+  { icon: "⚡", title: "Attack Speed +15%", desc: "Squad attacks 15% faster (max ~1.8x).", fn: () => run.rateMult = Math.max(0.55, run.rateMult * 0.85) },
+  { icon: "👟", title: "Move Speed +12%", desc: "Move faster with stick/keys (max ~2x).", fn: () => run.speed = Math.min(8.5, run.speed * 1.1) },
+  { icon: "💖", title: "Max HP +25 & Heal", desc: "+25 Max HP and heal 40 HP.", fn: () => { run.maxHp += 25; run.hp = Math.min(run.maxHp, run.hp + 40); } },
+  { icon: "🌙", title: "AOE Radius +20%", desc: "Bigger splash & cleave area (max 2.5x).", fn: () => run.aoeMult = Math.min(2.5, run.aoeMult * 1.2) },
+  { icon: "🎯", title: "Crit Chance +10%", desc: "Attacks have +10% chance to deal double damage (max 60%).", fn: () => run.critChance = Math.min(0.6, run.critChance + 0.1) },
+  { icon: "🩸", title: "Life Steal +1", desc: "Heal 1 HP for every enemy killed.", fn: () => run.lifesteal += 1 },
+  { icon: "🛡️", title: "Armor +2", desc: "All incoming damage reduced by 2 (min 1, max 6).", fn: () => run.armor = Math.min(6, run.armor + 2) },
+  { icon: "✨", title: "Regeneration +1 HP/s", desc: "Recover HP every second, even mid-fight.", fn: () => run.regen += 1 }
 ];
 function openNextPendingLevelUp() {
   if (!run || run.pendingLevelUps <= 0 || run.paused || run.over) return;
@@ -2035,7 +2076,7 @@ function loop(ts) {
         ? (my < 0 ? "back" : "front")
         : (mx < 0 ? "left" : "right");
       leader.facing = leader.direction;
-      leader.runFrame = Math.floor(ts / 200) % 2;
+      leader.runFrame = Math.floor(ts / 170) % 2;
     } else {
       leader.runFrame = 0;
     }
@@ -2070,7 +2111,7 @@ function loop(ts) {
             ? (dy < 0 ? "back" : "front")
             : (dx < 0 ? "left" : "right");
           u.facing = u.direction;
-          u.runFrame = Math.floor(ts / 200) % 2;
+          u.runFrame = Math.floor(ts / 170) % 2;
         } else {
           u.runFrame = 0;
         }
@@ -2192,7 +2233,8 @@ function loop(ts) {
         const eHitR = e.radius * 0.85;
         if (d < leaderHitR + eHitR && run.invulnTimer <= 0) {
           const roomDamageScale = 1 + (run.room - 1) * 0.03;
-          const damage = Math.round((e.isBoss ? 12 : 4) * roomDamageScale);
+          const contactBase = [4, 7, 11, 16, 10][run.stage.id] ?? 10;
+          const damage = Math.max(1, Math.round(contactBase * (e.isBoss ? 3 : 1) * roomDamageScale) - run.armor);
           run.invulnTimer = 30;
           run.hp -= damage;
           addPopup(leader.x, leader.y - 22, `-${damage}`, "#fb7185");
@@ -2215,7 +2257,7 @@ function loop(ts) {
                 vx: Math.cos(ang) * pSpd,
                 vy: Math.sin(ang) * pSpd,
                 r: 5.5,
-                dmg: Math.max(4, Math.round(run.stage.eHp * 1.4)),
+                dmg: Math.max(4, Math.round(run.stage.eHp * enemyHpScale() * 0.9)),
                 color: "#fb923c"
               });
               e.burstLeft--;
@@ -2260,7 +2302,7 @@ function loop(ts) {
                 if (perpDist <= leaderHitR + 4) {
                   e.laserHit = true;
                   run.invulnTimer = 24;
-                  run.hp -= Math.max(8, Math.round(run.stage.eHp * 2.4));
+                  run.hp -= Math.max(1, Math.round(run.stage.eHp * enemyHpScale() * 1.6) - run.armor);
                   addPopup(leader.x, leader.y - 24, "LASER HIT!", "#fb7185");
                   syncHud();
                   if (run.hp <= 0) { endBattle(false, false); break; }
@@ -2327,7 +2369,7 @@ function loop(ts) {
           run.enemyShots.splice(i, 1);
           if (run.invulnTimer <= 0) {
             run.invulnTimer = 18;
-            run.hp -= es.dmg;
+            run.hp -= Math.max(1, es.dmg - run.armor);
             addPopup(leader.x, leader.y - 20, `-${es.dmg}`, "#fb923c");
             syncHud();
             if (run.hp <= 0) { endBattle(false, false); break; }
@@ -2397,6 +2439,14 @@ function loop(ts) {
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.arc(e.x, e.y, e.radius + 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (e.elite) {
+          ctx.save();
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.radius + 6, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
         } else if (e.kind === "sniper" && e.laserState !== "idle") {
@@ -2482,6 +2532,12 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 load();
+// URL force-reset: open with ?reset=1 to wipe the save and start fresh
+if (window.location.search.indexOf("reset=1") !== -1) {
+  localStorage.removeItem(SAVE_KEY);
+  state = structuredClone(DEFAULT_STATE);
+  save();
+}
 preloadSprites();
 renderGuild();
 requestAnimationFrame(loop);
